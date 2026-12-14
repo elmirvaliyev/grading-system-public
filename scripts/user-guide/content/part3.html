@@ -1,0 +1,907 @@
+
+<!-- ═══════════ 16 ═══════════ -->
+<section class="sec" data-aud="admin" id="admin" data-grp="Administrator" data-title="Admin paneli — ümumi baxış">
+<header><div class="num">{{#}}</div><h2>Admin paneli — ümumi baxış</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyuda <b>İdarəetmə</b> bölməsi. Bu bölmə Administrator icazə səviyyəsinə ayrılıb və başqa rola açıla bilməz.</p>
+<div class="tw"><table>
+<tr><th>Menyu bəndi</th><th>Nə üçündür</th><th>Bölmə</th></tr>
+<tr><td><b>Model versiyaları</b></td><td>Dərəcələndirmə metodologiyası: amillər, çəkilər, variantlar, parametrlər, düsturlar, dərəcə və əmək haqqı tənzimləmələri</td><td><a href="#versiya">{{n:versiya}}</a>–<a href="#emekhaqqi-tenzim">{{n:emekhaqqi-tenzim}}</a></td></tr>
+<tr><td><b>İstifadəçilər və giriş</b></td><td>Şirkət üçün yaradılmış hesablar: rollar, struktur girişi, icazələr</td><td><a href="#istifadeciler">{{n:istifadeciler}}</a>, <a href="#struktur-rehberi">{{n:struktur-rehberi}}</a></td></tr>
+<tr><td><b>Girişin idarə edilməsi</b></td><td>Modul / səhifə / obyekt üzrə icazə matrisi</td><td><a href="#giris">{{n:giris}}</a></td></tr>
+<tr><td><b>Modulların idarə edilməsi</b></td><td>Biznes modulları (konteynerlər)</td><td><a href="#modullar">{{n:modullar}}</a></td></tr>
+<tr><td><b>Menyunun idarə edilməsi</b></td><td>Yan paneldəki bölmə və bəndlər</td><td><a href="#menyu-idare">{{n:menyu-idare}}</a></td></tr>
+<tr><td><b>Səhifə qurucusu</b></td><td>Komponentlərdən yeni səhifələr</td><td><a href="#sehife">{{n:sehife}}</a></td></tr>
+<tr><td><b>Obyektlər və formalar</b></td><td>Yeni məlumat obyektləri və onların formaları</td><td><a href="#modullar">{{n:modullar}}</a></td></tr>
+<tr><td><b>İş axınları</b></td><td>Qeydin statusları və təsdiq addımları</td><td><a href="#modullar">{{n:modullar}}</a></td></tr>
+<tr><td><b>Brendinq / Görünüş</b></td><td>Loqo və rənglər</td><td><a href="#brend">{{n:brend}}</a></td></tr>
+<tr><td><b>Audit jurnalı</b></td><td>Bütün dəyişikliklərin tarixçəsi</td><td><a href="#audit">{{n:audit}}</a></td></tr>
+</table></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/60-admin-panel.png" alt="Admin paneli"><figcaption>Admin paneli — Model versiyaları</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — mövcud versiyadan yeni qaralama nüsxə yaradır</li>
+  <li><b>Qaralama</b> statusu — redaktə oluna bilir</li>
+  <li><b>Aktiv</b> statusu — hazırda hesablamada istifadə olunur, qaydaları yalnız oxunur</li>
+  <li><b>Redaktə et</b> — qaralamanı açır</li>
+  <li><b>Kopyala</b> — bu versiyadan qaralama nüsxə yaradır</li>
+  <li><b>Sil</b> — yalnız qaralamalar silinə bilər</li>
+  <li><b>Bax</b> — aktiv / arxiv versiyanı yalnız oxumaq üçün açır</li>
+  <li><b>İstifadəçilər və giriş</b> — sürətli keçid</li>
+  <li><b>Brendinq / Görünüş</b> — sürətli keçid</li>
+</ol>
+<p>Cədvəldə hər versiyanın statusu, qüvvəyə minmə və bitmə tarixi, dərəcə / əmək haqqı metodu (düstur və ya sabit cədvəl), hansı versiyadan yaradıldığı, saxlanılmış qiymətləndirmələrin sayı və yaradanı görünür.</p>
+</section>
+
+<!-- ═══════════ 17 ═══════════ -->
+<section class="sec" data-aud="admin" id="versiya" data-grp="Administrator" data-title="Model versiyaları — metodologiyanı necə dəyişməli">
+<header><div class="num">{{#}}</div><h2>Model versiyaları — metodologiyanı necə dəyişməli</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Metodologiyanın hər vəziyyəti ayrıca <b>versiya</b> kimi saxlanılır. Bu, keçmiş nəticələrin hər zaman eyni qaydalarla təkrar hesablana bilməsini təmin edir.</p>
+<div class="pair">
+<div class="flow v">
+  <span>Aktiv model<small>yalnız oxunur</small></span>
+  <span>Qaralama nüsxə yarat</span>
+  <span>Qaralamada dəyişikliklər</span>
+  <span>Ssenari təhlilində (What-If) yoxla</span>
+  <span>Nəzərdən keçir və razılaşdır</span>
+  <span>Aktivləşdir</span>
+  <span>Köhnə model → Arxiv<small>tarixçə kimi qalır</small></span>
+</div>
+<div>
+<div class="tw"><table style="min-width:0">
+<tr><th>Status</th><th>Redaktə</th><th>İstifadəsi</th></tr>
+<tr><td><b>Qaralama</b></td><td class="y">Olar</td><td>Hesablamada istifadə olunmur; What-If-də sınana bilər; silinə bilər</td></tr>
+<tr><td><b>Aktiv</b></td><td class="n">Yalnız oxunur</td><td>Bütün yeni qiymətləndirmələr bununla hesablanır. Eyni anda yalnız bir aktiv versiya olur</td></tr>
+<tr><td><b>Arxiv</b></td><td class="n">Yalnız oxunur</td><td>Köhnə nəticələr üçün saxlanılır; silinə bilməz</td></tr>
+</table></div>
+<div class="note bad"><b>Aktiv qaydalar niyə birbaşa dəyişdirilmir</b>Hər saxlanılmış nəticə onu hesablayan versiyaya bağlıdır. Aktiv versiyanın çəkisini “yerindəcə” dəyişmək mümkün olsaydı, əvvəlki nəticələrin haradan gəldiyini sübut etmək olmazdı və audit izi pozulardı. Buna görə sistem aktiv və arxiv versiyalarda qaydaların redaktəsini bağlayır.</div>
+</div>
+</div>
+
+<h3>Addım 1. Qaralama nüsxə yaradın</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/61-model-copy-dialog.png" alt="Qaralama nüsxə yarat"><figcaption>“Qaralama nüsxə yarat” pəncərəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Qaydaları buradan kopyala</b> — hansı versiya əsas götürülür (adətən aktiv)</li>
+  <li><b>Yeni qaralamanın adı</b> — mənalı ad verin (məs. il və dəyişikliyin mahiyyəti)</li>
+  <li><b>Qaralama nüsxə yarat</b> — bütün amillər, variantlar, parametrlər və düsturlar kopyalanır</li>
+</ol>
+<p>Aktiv versiyanın səhifəsində də eyni keçid var:</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/62-model-active.png" alt="Aktiv model"><figcaption>Aktiv versiya — yalnız oxunur</figcaption></figure>
+<ol class="legend">
+  <li><b>Aktiv</b> nişanı və qüvvədə olma tarixləri</li>
+  <li>Xəbərdarlıq: qaydalar yalnız oxunur; görünən adlar (AZ/EN) yenə də redaktə oluna bilər</li>
+  <li><b>Qaralama nüsxə yarat</b></li>
+  <li>Versiyanın bölmələri: Ümumi baxış · Amillər və göstəricilər · Ballandırma variantları · Hesablama parametrləri · Düsturlar · Dərəcə tənzimləmələri · Əmək haqqı strukturu</li>
+</ol>
+
+<h3>Addım 2–4. Qaralamada işləyin, yoxlayın, aktivləşdirin</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/63-model-draft.png" alt="Qaralama model"><figcaption>Qaralama versiyanın “Ümumi baxış” bölməsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Qaralama</b> nişanı</li>
+  <li><b>Ssenari təhlilində yoxla</b> — bu versiyanı What-If-də açır</li>
+  <li><b>Redaktə et</b> — versiyanın adı, qeydləri, dərəcə və əmək haqqı metodu (düstur / sabit cədvəl)</li>
+  <li><b>Aktivləşdir</b> — versiyanı qüvvəyə mindirir</li>
+  <li><b>Sil</b> — qaralamanı silir</li>
+</ol>
+<ol class="steps">
+  <li><b>Dəyişiklikləri edin</b>Növbəti bölmələrdə izah olunan tablardan istifadə edin.</li>
+  <li><b>“Ssenari təhlilində yoxla”</b>Neçə vəzifənin dərəcəsi dəyişir, büdcə necə dəyişir — əvvəlcədən baxın.</li>
+  <li><b>Nəticəni maraqlı tərəflərlə razılaşdırın</b></li>
+  <li><b>“Aktivləşdir”</b>Açılan pəncərədə məlumatı yoxlayıb təsdiqləyin.</li>
+</ol>
+<div class="note warn"><b>Aktivləşdirmə zamanı nə baş verir</b>Bu versiya qüvvəyə minmə tarixindən bütün yeni hesablamaların əsası olur. Cari aktiv versiya bir gün əvvəlki tarixlə bağlanır və <b>arxivləşdirilir</b>. Hər vəzifə yeni versiya ilə <b>yeni qiymətləndirmə kimi</b> yenidən hesablanır. Köhnə nəticələr köhnə versiyada dəyişmədən qalır. Bu əməliyyat bütün vəzifələrin dərəcəsinə təsir edə bilər — yalnız razılaşdırılmış versiyanı aktivləşdirin.</div>
+<div class="note bad"><b>“Hidden Parameters Model — 15 / 50 / 35” haqqında</b>Bu qaralama Excel faylının gizli vərəqindəki alternativ çəkiləri saxlayır və yalnız nəzərdən keçirmək və What-If üçün nəzərdə tutulub. O, real məlumatı olmayan göstərici (“Rəhbər vəzifədə iş stajı”) daxil edir. Metodologiya sahibinin açıq təsdiqi olmadan <b>aktivləşdirməyin</b>.</div>
+<div class="note info"><b>Aktiv versiyanı deaktiv etmək</b>Aktiv versiyanın səhifəsində “Deaktiv et” düyməsi var, lakin əvəzsiz deaktiv etmək sistemi aktiv modelsiz qoyur: nəticələr görünür, amma qiymətləndirmələr saxlanıla bilmir. Normal halda bu düyməyə ehtiyac yoxdur — yeni versiyanı aktivləşdirəndə köhnə avtomatik əvəz olunur.</div>
+</section>
+
+<!-- ═══════════ 18 ═══════════ -->
+<section class="sec" data-aud="admin" id="gostericiler" data-grp="Administrator" data-title="Amillər, göstəricilər və variantlar">
+<header><div class="num">{{#}}</div><h2>Amillər, göstəricilər və ballandırma variantları</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span> · Qaydalar yalnız <b>qaralama</b> versiyada dəyişir</p>
+
+<h3>Amillər və göstəricilər</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/64-factors.png" alt="Amillər və göstəricilər"><figcaption>Qaralama versiya → “Amillər və göstəricilər”</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni amil, qrup və ya göstərici</li>
+  <li><b>Çəki</b> — elementin yuxarı qrupdakı payı</li>
+  <li><b>Maks. bal</b> = yuxarı qrupun balı × çəki (sistem özü hesablayır)</li>
+  <li><b>Dəyərin mənbəyi</b> — bal haradan gəlir (aşağıda)</li>
+  <li><b>Bax (n)</b> — göstəricinin variantlarına keçid; mötərizədə variantların sayı</li>
+  <li><b>Redaktə et</b></li>
+  <li><b>Deaktiv et</b> — deaktiv amil bal vermir; qonşu çəkilər avtomatik tarazlaşdırılmır</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Dəyərin mənbəyi</th><th>Mənası</th></tr>
+<tr><td>Hissələrinin cəmi</td><td>Qrupdur: balı içindəki elementlərin cəmidir</td></tr>
+<tr><td>Qiymətləndiricinin seçdiyi cavab</td><td>Qiymətləndirmə formasında açılan siyahı kimi görünür</td></tr>
+<tr><td>Vəzifə atributu</td><td>Vəzifənin öz sahəsindən götürülür (məs. vəzifə kateqoriyası, iş ailəsi)</td></tr>
+<tr><td>Qayda</td><td>Təhlükəsiz düsturla hesablanır (məs. struktur növlərindən iyerarxiya dərəcəsi)</td></tr>
+</table></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/65-factor-edit.png" alt="Göstəricinin redaktəsi"><figcaption>Göstəricinin redaktə pəncərəsi</figcaption></figure>
+<dl class="fields">
+  <dt>Əsas ad</dt><dd>Hesablamada və saxlanılmış nəticələrdə istifadə olunan ad</dd>
+  <dt>Yuxarı qrup</dt><dd>Element hansı qrupa / amilə aiddir</dd>
+  <dt>Çəki</dt><dd>Yuxarı qrupdakı pay (məs. 0.34 və ya 34%)</dd>
+  <dt>Hesablama sırası / Göstərilmə sırası</dt><dd>Eyni səviyyəli elementlərin toplanma sırası və ekrandakı sırası</dd>
+  <dt>Ad (AZ) / Ad (EN)</dt><dd>Yalnız göstərmək üçün adlar — hesablamaya təsir etmir, aktiv versiyada da dəyişdirilə bilər</dd>
+  <dt>Dəyərin mənbəyi, Vəzifə atributu, Qayda düsturu</dt><dd>Balın haradan gəldiyi</dd>
+</dl>
+<div class="note check"><b>Saxlamazdan əvvəl yoxlayın</b>Eyni qrupdakı elementlərin çəkilərinin cəmi 100% edirmi (sistem çəkiləri avtomatik tarazlaşdırmır) · yeni “cavab” tipli göstəricinin variantları əlavə olunubmu · AZ və EN adlar doldurulubmu.</div>
+
+<h3>Ballandırma variantları</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/66-options.png" alt="Variantlar"><figcaption>“Ballandırma variantları” — solda göstəricilər, sağda seçilmiş göstəricinin variantları</figcaption></figure>
+<ol class="legend">
+  <li>Göstəricinin adı və variantlarının sayı — klikləyəndə sağda variantlar açılır</li>
+  <li><b>Əlavə et</b> — yeni variant</li>
+  <li><b>Əmsal</b> — 0-dan 1-dək: variant göstəricinin maksimal balının hansı hissəsini verir</li>
+  <li><b>Bal</b> — əmsal × maks. bal (məlumat üçün)</li>
+  <li><b>Redaktə et</b> / Deaktiv et / Sil</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/67-option-edit.png" alt="Variantın redaktəsi"><figcaption>Variantın redaktə pəncərəsi</figcaption></figure>
+<dl class="fields">
+  <dt>Əsas etiket</dt><dd>Saxlanılmış cavablar bu etiketə görə uyğunlaşdırılır — adını dəyişsəniz, mövcud cavablar variantı tapmaya bilər</dd>
+  <dt>Etiket (AZ) / Etiket (EN)</dt><dd>Formada göstərilən mətn</dd>
+  <dt>Əmsal</dt><dd>0…1</dd>
+  <dt>Sıra</dt><dd>Siyahıdakı yeri</dd>
+</dl>
+<div class="note warn"><b>Aktiv / deaktiv variant</b>Deaktiv variant seçilə bilməz və ondan istifadə edən cavablar 0 bal alır. Variantı silmək əvəzinə deaktiv etmək tarixçəni qoruyur.</div>
+</section>
+
+<!-- ═══════════ 19 ═══════════ -->
+<section class="sec" data-aud="admin" id="parametrler" data-grp="Administrator" data-title="Hesablama parametrləri və düsturlar">
+<header><div class="num">{{#}}</div><h2>Hesablama parametrləri və düsturlar</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span> · yalnız <b>qaralama</b> versiyada</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/68-parameters.png" alt="Hesablama parametrləri"><figcaption>“Hesablama parametrləri” tabı</figcaption></figure>
+<ol class="legend">
+  <li><b>Parametrin adı</b> və kodu (düsturlarda kod istifadə olunur)</li>
+  <li><b>Cari dəyər</b></li>
+  <li><b>Növ</b> — Ədəd, Tam ədəd, Faiz və ya Mətn</li>
+  <li><b>İstifadə edən</b> — parametrin hansı düsturda / yerdə istifadə olunduğu</li>
+  <li><b>Redaktə et</b></li>
+  <li><b>Əlavə et</b> — yeni parametr</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Parametr</th><th>Kod</th><th>Aktiv modeldə</th><th>Nəyə təsir edir</th></tr>
+<tr><td>Ümumi bal</td><td><code>total_point</code></td><td>100</td><td>Modelin maksimal balı</td></tr>
+<tr><td>Dərəcələrin sayı</td><td><code>grade_count</code></td><td>20</td><td>Dərəcə hədləri düsturu</td></tr>
+<tr><td>Əmək haqqı addım dərəcəsi (ən yuxarı dərəcə)</td><td><code>salary_step_rate</code></td><td>30%</td><td>Dərəcələr arası əmək haqqı artımı</td></tr>
+<tr><td>İnflyasiya</td><td><code>inflation_rate</code></td><td>3%</td><td>Hər dərəcə addımına əlavə olunur</td></tr>
+<tr><td>Minimum əmək haqqı</td><td><code>min_wage</code></td><td>500</td><td>0-cı dərəcənin əmək haqqı</td></tr>
+<tr><td>Hesabatda ayrıca göstərilən struktur</td><td><code>report_split_unit</code></td><td>mətn</td><td>“Dərəcə × kateqoriya” hesabatı</td></tr>
+</table></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/69-parameter-edit.png" alt="Parametrin redaktəsi"><figcaption>Parametrin redaktə pəncərəsi</figcaption></figure>
+<ol class="steps">
+  <li><b>Qaralama versiyanı açın → “Hesablama parametrləri”</b></li>
+  <li><b>Parametrin sətrində “Redaktə et”</b></li>
+  <li><b>Dəyəri yazın</b>Faiz dəyərləri <code>0.03</code> və ya <code>3%</code> kimi yazıla bilər.</li>
+  <li><b>“Yadda saxla”</b>Dəyişiklik audit jurnalına köhnə və yeni dəyərlə yazılır.</li>
+</ol>
+
+<h3>Düsturlar</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/70-formulas.png" alt="Düsturlar"><figcaption>“Düsturlar” tabı — dərəcə və əmək haqqı cədvəlini quran ifadələr</figcaption></figure>
+<ol class="legend">
+  <li><b>İfadə</b> — düsturun mətni</li>
+  <li><b>Redaktə et</b></li>
+</ol>
+<p>Düsturlar 0-dan yuxarı hər dərəcə üçün göstərilən sıra ilə hesablanır. İstifadə edə bildikləri: <code>g</code> (dərəcə), <code>max_score</code> (toplunun ən yüksək balı), istənilən parametrin kodu, özündən yuxarıdakı sütunlar və <code>prev_&lt;sütun&gt;</code> (aşağı dərəcənin eyni sütunu). Funksiyalar: <code>IF, AND, OR, NOT, MIN, MAX, SUM, ABS, ROUND</code>.</p>
+<div class="note info"><b>Təhlükəsizlik</b>Düstur sahəsinə yalnız bu ifadə dili qəbul olunur. Başqa hər şey rədd edilir — Admin panelindən heç bir proqram kodu icra etmək mümkün deyil. Hələ istifadə olunan parametr və ya düstur silinə bilməz.</div>
+<div class="banner">Metodologiyada hər dəyişikliyi aktivləşdirməzdən əvvəl Ssenari təhlilində (What-If) yoxlayın.</div>
+</section>
+
+<!-- ═══════════ 20 ═══════════ -->
+<section class="sec" data-aud="admin" id="derece-tenzim" data-grp="Administrator" data-title="Dərəcə tənzimləmələri">
+<header><div class="num">{{#}}</div><h2>Dərəcə tənzimləmələri</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/71-grade-config.png" alt="Dərəcə tənzimləmələri"><figcaption>Qaralama versiya → “Dərəcə tənzimləmələri”</figcaption></figure>
+<ol class="legend">
+  <li><b>Metod</b> — versiya dərəcələri düsturla, yoxsa sabit sərhədlərlə müəyyən edir</li>
+  <li><b>Cari hədləri sabitlə</b> — düsturun hazırda verdiyi hədləri sabit cədvələ köçürür və qaralamanı sabit sərhədlərə keçirir</li>
+  <li><b>Minimum bal</b> — düsturun hazırda verdiyi hədlər (məlumat üçün)</li>
+</ol>
+<div class="tw"><table>
+<tr><th></th><th>Düstur metodu (aktiv modeldə)</th><th>Sabit sərhədlər</th></tr>
+<tr><td><b>Hədlər</b></td><td><code>g ÷ dərəcələrin sayı × ən yüksək bal</code></td><td>Hər dərəcə üçün əl ilə yazılmış minimum bal</td></tr>
+<tr><td><b>Topludan asılılıq</b></td><td>Var — ən yüksək bal dəyişəndə hədlər dəyişir</td><td>Yoxdur — dərəcə yalnız vəzifənin öz balından asılıdır</td></tr>
+<tr><td><b>Harada redaktə olunur</b></td><td>“Düsturlar” və “Hesablama parametrləri”</td><td>Bu tabın sağındakı cədvəl: <b>Dərəcə əlavə et</b> → <b>Cədvəli yadda saxla</b></td></tr>
+</table></div>
+<p><b>Yoxlamalar.</b> Sabit cədvəldə dərəcənin maksimum balı növbəti dərəcənin minimumudur; hədlər dərəcə artdıqca artmalıdır. Dəyişikliklər yalnız versiya aktivləşdirildikdən sonra nəticələrə tətbiq olunur.</p>
+<p><b>Dərəcə adları.</b> Tabın sağ aşağı hissəsində hər dərəcəyə iki dildə ad vermək olar (Ad AZ / Ad EN). Bu adlar heç bir hesablamada istifadə olunmur və <b>istənilən</b> versiyada, o cümlədən aktiv versiyada redaktə oluna bilər.</p>
+<div class="note warn"><b>Təsir dairəsi</b>Dərəcə metodunun və ya hədlərin dəyişdirilməsi <b>bütün vəzifələrin</b> dərəcəsinə təsir edə bilər. Əvvəlcə What-If-də “Dərəcə sərhədləri” bölməsi ilə sınayın.</div>
+</section>
+
+<!-- ═══════════ 21 ═══════════ -->
+<section class="sec" data-aud="admin" id="emekhaqqi-tenzim" data-grp="Administrator" data-title="Əmək haqqı tənzimləməsi">
+<header><div class="num">{{#}}</div><h2>Əmək haqqı tənzimləməsi</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/72-salary-config.png" alt="Əmək haqqı strukturu tənzimləməsi"><figcaption>Qaralama versiya → “Əmək haqqı strukturu”</figcaption></figure>
+<ol class="legend">
+  <li><b>Metod</b> — diapazonlar düsturlardan, yoxsa əl ilə doldurulmuş cədvəldən götürülür</li>
+  <li><b>Hesablanmış diapazonları əl ilə cədvələ köçür</b> — cari dəyərləri başlanğıc kimi götürüb əl ilə cədvələ keçir</li>
+  <li><b>Minimum</b></li>
+  <li><b>Orta</b></li>
+  <li><b>Maksimum</b></li>
+</ol>
+<div class="tw"><table>
+<tr><th>Metod</th><th>Necə idarə olunur</th></tr>
+<tr><td><b>Düstur</b> (aktiv modeldə)</td><td>“Hesablama parametrləri”ndə minimum əmək haqqı, inflyasiya və addım dərəcəsini dəyişirsiniz; cədvəl özü yenidən qurulur</td></tr>
+<tr><td><b>Əl ilə cədvəl</b></td><td>Sağdakı cədvəldə hər dərəcə üçün minimum, orta, maksimum yazırsınız: <b>Dərəcə əlavə et</b> → <b>Cədvəli yadda saxla</b></td></tr>
+</table></div>
+<p>Dərəcə ilə əmək haqqının əlaqəsi birbaşadır: vəzifə hansı dərəcədədirsə, o dərəcənin sətrindəki diapazonu alır. Büdcə təhlili bu cədvəlin “Orta” sütununu işçi sayına vurur.</p>
+<div class="note check"><b>Saxlamazdan əvvəl yoxlayın</b>Hər dərəcədə minimum ≤ orta ≤ maksimum · yuxarı dərəcənin minimumu aşağı dərəcənin minimumundan böyükdür · bütün dərəcələr (0-dan ən yuxarıya) cədvəldə var.</div>
+</section>
+
+<!-- ═══════════ 22 ═══════════ -->
+<section class="sec" data-aud="admin" id="istifadeciler" data-grp="Administrator" data-title="İstifadəçilər və giriş">
+<header><div class="num">{{#}}</div><h2>İstifadəçilər və giriş</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span> · Yeni hesab yaratmaq: yalnız Sistem sahibi</p>
+<p class="lead">Menyu: <b>İdarəetmə → İstifadəçilər və giriş</b>. Bu ekranda şirkətiniz üçün <b>artıq yaradılmış</b> hesablar idarə olunur. Yeni hesab burada yaradılmır.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/74-users.png" alt="İstifadəçilər və giriş"><figcaption>İstifadəçilər və giriş</figcaption></figure>
+<ol class="legend">
+  <li><b>Lisenziyalı istifadəçilər: aktiv / alınmış</b> — yalnız oxunan göstərici, yanında plan və etibarlılıq müddəti</li>
+  <li><b>Struktur girişi</b> — “Bütün təşkilat” və ya təyin edilmiş struktur vahidi</li>
+  <li><b>İcazələr</b> — bu istifadəçinin modul / səhifə icazələri matrisi</li>
+  <li><b>Redaktə et</b> — ad, rol, struktur vahidi, yeni şifrə</li>
+  <li><b>Deaktiv et</b> — istifadəçi daha daxil ola bilmir; tarixçəsi qalır, lisenziya yeri boşalır</li>
+  <li><b>Sil</b> — yalnız audit jurnalında izi olmayan istifadəçi üçün</li>
+  <li><b>Əlavə et</b> (Rollar) — yeni rol</li>
+  <li><b>İcazə səviyyəsi</b> — rolun əsas səlahiyyəti</li>
+</ol>
+
+<h3>Yeni istifadəçi lazımdırsa</h3>
+<div class="note warn"><b>Bu ekranda “İstifadəçi əlavə et” yoxdur</b>Sistem istifadəçi sayına görə lisenziyalaşdırılır. Yeni hesabı yalnız <b>Sistem sahibi</b> (sistem təminatçısı) yaradır; şirkət administratoru bunu nə ekrandan, nə də başqa yolla edə bilər — məhdudiyyət serverdə tətbiq olunur.</div>
+<ol class="steps">
+  <li><b>Göstəriciyə baxın</b>Məsələn “Lisenziyalı istifadəçilər: 4 / 5” — bir boş yer var.</li>
+  <li><b>Sistem təminatçısı ilə əlaqə saxlayın</b>Yeni istifadəçinin adını, e-poçtunu və ilkin rolunu bildirin. Boş yer yoxdursa, lisenziyanın artırılması tələb olunur: “İstifadəçi limiti tamamlanıb. Əlavə istifadəçi üçün lisenziya artırılmalıdır.”</li>
+  <li><b>Hesab siyahıda görünəndən sonra</b>Rolunu, struktur vahidini və icazələrini siz tənzimləyirsiniz.</li>
+</ol>
+
+<h3>Lisenziya yerləri necə sayılır</h3>
+<div class="tw"><table>
+<tr><th>Vəziyyət</th><th>Lisenziyaya sayılırmı</th></tr>
+<tr><td>Aktiv istifadəçi</td><td class="y">Bəli</td></tr>
+<tr><td>Deaktiv istifadəçi</td><td class="n">Xeyr — yer boşalır</td></tr>
+<tr><td>Deaktiv istifadəçini yenidən aktivləşdirmək</td><td>Boş yer tələb edir; yer yoxdursa, sistem imtina edir</td></tr>
+</table></div>
+<div class="note tip"><b>Nümunə</b>Lisenziya 20, aktiv istifadəçi 20. Bir istifadəçini deaktiv edirsiniz → 19 / 20. İndi Sistem sahibi onun yerinə bir yeni hesab yarada bilər. Köhnə hesabı yenidən aktivləşdirmək isə yalnız boş yer olduqda mümkündür.</div>
+
+<h3>Mövcud istifadəçini redaktə etmək</h3>
+<p>“Redaktə et” pəncərəsində adı, rolu, struktur vahidini dəyişə və istəyə görə yeni şifrə təyin edə bilərsiniz (şifrə sahəsi boş qalarsa, köhnə şifrə qalır). E-poçt ünvanı dəyişdirilmir.</p>
+
+<h3>Məhdudiyyətlər</h3>
+<ul class="ticks no">
+  <li>Yeni istifadəçi yaratmaq, dəvət etmək və lisenziyalı istifadəçi sayını artırmaq mümkün deyil — bunu yalnız Sistem sahibi edir.</li>
+  <li>Audit jurnalında adı keçən istifadəçi <b>silinə bilməz</b> — iz tam qalmalıdır. Əvəzində deaktiv edin.</li>
+  <li>Öz hesabınızı silə və ya deaktiv edə bilməzsiniz (öz sətirinizdə bu düymələr yoxdur).</li>
+  <li>Sistem rolları (Şirkət administratoru, HR istifadəçisi, Baxış hüququ, Struktur rəhbəri) silinə və deaktiv edilə bilməz.</li>
+  <li>İstifadəçiləri olan rol silinə bilməz.</li>
+</ul>
+
+<h3>Yeni rol</h3>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/76-role-add.png" alt="Rol əlavə et"><figcaption>“Rol əlavə et” pəncərəsi</figcaption></figure>
+<dl class="fields">
+  <dt>Kod</dt><dd>Hərflər, rəqəmlər və _ ; böyük hərflərlə saxlanılır</dd>
+  <dt>Ad (AZ) / Ad (EN)</dt><dd>Rolun görünən adı</dd>
+  <dt>İcazə səviyyəsi</dt><dd>Dörd səviyyədən biri: Şirkət administratoru · HR istifadəçisi · Baxış · Struktur rəhbəri. Səviyyə rolun edə biləcəklərinin yuxarı həddidir. “Sistem sahibi” şirkət rolu deyil və burada yoxdur</dd>
+  <dt>Təsvir</dt><dd>İstəyə bağlı izah</dd>
+</dl>
+<p>Yeni rol yaradıldıqdan sonra onun modul icazələrini <a href="#giris">Girişin idarə edilməsi</a> ekranında dəqiqləşdirin.</p>
+</section>
+
+<!-- ═══════════ 23 ═══════════ -->
+<section class="sec" data-aud="admin" id="struktur-rehberi" data-grp="Administrator" data-title="Struktur rəhbərinin tənzimlənməsi">
+<header><div class="num">{{#}}</div><h2>Struktur rəhbərinin tənzimlənməsi</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Hesabı Sistem sahibi yaradır; ona “Struktur rəhbəri” rolunu və struktur vahidini siz verirsiniz.</p>
+<div class="flow"><span>Mövcud istifadəçi → Redaktə et</span><span>Rol: Struktur rəhbəri</span><span>Təyin edilmiş struktur vahidi</span><span>Alt struktur vahidləri daxil olsun</span></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/75-user-edit-structure-manager.png" alt="Struktur rəhbərinin tənzimlənməsi"><figcaption>İstifadəçinin redaktəsi: rol və struktur vahidi (nümunə: Maliyyə Departamenti)</figcaption></figure>
+<ol class="legend">
+  <li><b>Rol</b> — “Struktur rəhbəri”</li>
+  <li><b>Təyin edilmiş struktur vahidi</b> — bu rol üçün məcburidir</li>
+  <li><b>Alt struktur vahidləri daxil olsun</b> — işarələnibsə, vahidin altındakı bütün şöbə və bölmələr də görünür</li>
+  <li><b>Yeni şifrə</b> — istəyə bağlı</li>
+  <li><b>Yadda saxla</b></li>
+</ol>
+<h3>Nümunə</h3>
+<div class="tw"><table>
+<tr><th>Təyinat</th><th>İstifadəçi nəyi görür</th></tr>
+<tr><td>Maliyyə Departamenti + alt vahidlər ✓</td><td>Departament və onun bütün şöbələri (Mühasibatlıq, Xəzinədarlıq və s.)</td></tr>
+<tr><td>Maliyyə Departamenti, alt vahidlər ✗</td><td>Yalnız birbaşa departamentə bağlı vəzifələr</td></tr>
+<tr><td>Mühasibatlıq şöbəsi</td><td>Yalnız Mühasibatlıq şöbəsinin vəzifələri</td></tr>
+</table></div>
+<p>Saxladıqdan sonra istifadəçilər cədvəlində “Giriş əhatəsi” sütununda təyinat görünür (məs. “Maliyyə Departamenti + alt struktur vahidləri”).</p>
+<div class="note info"><b>Bir neçə struktur</b>Hazırkı ekranda bir istifadəçiyə <b>bir</b> struktur vahidi (alt vahidləri ilə və ya onlarsız) təyin edilir. Verilənlər bazası bir istifadəçi üçün bir neçə vahidi dəstəkləyir, lakin bunun üçün ekran hələ yoxdur. Bir neçə şöbə lazımdırsa, onların ümumi yuxarı vahidini alt vahidləri ilə təyin edin.</div>
+<h3>Bu rol üçün nə bağlıdır</h3>
+<ul class="ticks no">
+  <li>Başqa strukturların vəzifələri, nəticələri və büdcəsi (ünvanı əl ilə yazdıqda səhifə tapılmır)</li>
+  <li>Hər hansı dəyişiklik: əlavə, redaktə, silmə, qiymətləndirmənin saxlanması, idxal</li>
+  <li>Ssenari təhlili (What-If), Məlumatların idxalı, Admin paneli, Audit jurnalı</li>
+</ul>
+<figure class="shot"><img loading="lazy" src="{{shots}}/117-sm-denied.png" alt="Giriş rədd edildi"><figcaption>Bağlı səhifəyə keçmək istədikdə istifadəçi Əsas panelə qaytarılır</figcaption></figure>
+<ol class="legend"><li>“Rolunuzun bu səhifəyə girişi yoxdur.”</li></ol>
+<p>Bağlı səhifələrin bəndləri bu rolun menyusunda ümumiyyətlə göstərilmir; xəbərdarlıq yalnız ünvan əl ilə yazıldıqda çıxır.</p>
+</section>
+
+<!-- ═══════════ 24 ═══════════ -->
+<section class="sec" data-aud="admin" id="giris" data-grp="Administrator" data-title="Girişin idarə edilməsi">
+<header><div class="num">{{#}}</div><h2>Girişin idarə edilməsi</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>İdarəetmə → Girişin idarə edilməsi</b>. Burada kimin nəyə baxa, nəyi yarada, redaktə edə, silə, ixrac edə və təsdiqləyə biləcəyi müəyyən olunur.</p>
+
+<h3>Giriş üç yoxlamadan keçir</h3>
+<div class="cards">
+  <div class="cardx"><h4>1. İcazə səviyyəsi</h4><p>Rolun səviyyəsi (Administrator, HR, Baxış, Struktur rəhbəri) — yuxarı hədd.</p></div>
+  <div class="cardx"><h4>2. İcazə matrisi</h4><p>Bu ekrandakı Bax / Yarat / Redaktə et / Sil / İxrac / Təsdiqlə icazələri.</p></div>
+  <div class="cardx"><h4>3. Struktur əhatəsi</h4><p>Məhdud istifadəçi yalnız öz struktur vahidlərinə aid qeydləri alır.</p></div>
+</div>
+<p>Üçü də <b>serverdə</b>, hər səhifə, əməliyyat və ixrac üçün yoxlanılır. Menyuda bəndin gizlədilməsi yeganə qoruma deyil.</p>
+
+<div class="tw"><table>
+<tr><th>İcazə</th><th>Nəyə imkan verir</th></tr>
+<tr><td><b>Bax</b></td><td>Səhifəni / qeydləri görmək. <b>Bütün digər icazələr üçün şərtdir</b>: “Bax” yoxdursa, ixrac, redaktə və s. də işləmir</td></tr>
+<tr><td><b>Yarat</b></td><td>Yeni qeyd əlavə etmək</td></tr>
+<tr><td><b>Redaktə et</b></td><td>Mövcud qeydi dəyişmək</td></tr>
+<tr><td><b>Sil</b></td><td>Qeydi silmək</td></tr>
+<tr><td><b>İxrac</b></td><td>Excel-ə ixrac</td></tr>
+<tr><td><b>Təsdiqlə</b></td><td>İş axınında təsdiq tələb edən status dəyişikliyi</td></tr>
+</table></div>
+<div class="note info"><b>“İdarə et” icazəsi</b>Ayrıca “Administer” icazəsi yoxdur. Admin paneli Administrator icazə səviyyəsinə ayrılıb və matrisdə “Yalnız Administrator icazə səviyyəsi” kimi sabit göstərilir — başqa rola verilə bilməz.</div>
+
+<h3>Rol üzrə icazələr</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/77-access-role.png" alt="Rol üzrə icazə matrisi"><figcaption>Rol üzrə icazə matrisi (HR istifadəçisi)</figcaption></figure>
+<ol class="legend">
+  <li><b>Rol üzrə</b> — rolu seçin</li>
+  <li><b>İstifadəçi üzrə (rolu üstələyir)</b> — konkret istifadəçini seçin</li>
+  <li><b>Bax</b> sütunu</li>
+  <li><b>İxrac</b> sütunu</li>
+  <li><b>Təsdiqlə</b> sütunu</li>
+</ol>
+<p>Sətirlər: <b>Modul</b> (qalın şriftlə), altında onun <b>Səhifələri</b> və <b>Obyektləri</b>. Modul sətrində qutucuq işarələnir; səhifə və obyekt sətrində üç seçim var:</p>
+<div class="tw"><table>
+<tr><th>Dəyər</th><th>Mənası</th></tr>
+<tr><td><b>modula görə</b></td><td>Ayrıca tənzimləmə yoxdur — modulun icazəsi keçərlidir</td></tr>
+<tr><td><b>✓ icazə ver</b></td><td>Modul qadağan etsə də, bu səhifə / obyekt üçün icazə verilir</td></tr>
+<tr><td><b>✗ qadağan et</b></td><td>Modul icazə versə də, bu səhifə / obyekt üçün qadağandır</td></tr>
+</table></div>
+
+<h3>İdxal icazələri</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/78-access-import.png" alt="İdxal icazələri"><figcaption>Matrisdə “Məlumatların idxalı” modulu və onun idxal növləri</figcaption></figure>
+<ol class="legend">
+  <li><b>Məlumatların idxalı</b> modulu — <b>Bax</b>: idxal səhifəsi və tarixçə; <b>Yarat</b>: yeni qeydlərin idxalı; <b>Redaktə et</b>: mövcud qeydlərin yenilənməsi</li>
+  <li><b>İdxal növü</b> sətirləri — Vəzifələr, Struktur vahidləri, İşçi sayı və büdcə, Qiymətləndirmə cavabları: hər biri üçün modulun icazəsini ayrıca daraltmaq olar</li>
+</ol>
+<p>Standart olaraq idxal yalnız HR roluna verilib; Baxış və Struktur rəhbəri rollarının idxal icazəsi yoxdur və bu rollara matrisdə icazə versəniz də, icazə səviyyəsi idxala yol vermir. Yoxlama serverdədir: icazəsi olmayan istifadəçi nə faylı yükləyə, nə də idxalı təsdiqləyə bilir.</p>
+
+<h3>İstifadəçi üzrə icazələr</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/79-access-user.png" alt="İstifadəçi üzrə icazələr"><figcaption>Bir istifadəçinin fərdi icazələri</figcaption></figure>
+<ol class="legend">
+  <li>Seçilmiş istifadəçi və onun rolu</li>
+  <li>Hər xana: <b>rola görə</b> / <b>✓ icazə ver</b> / <b>✗ qadağan et</b></li>
+  <li><b>Nəticə</b> — bütün qaydalar tətbiq edildikdən sonra istifadəçinin faktiki icazələri</li>
+</ol>
+<h4>Hansı qayda üstündür</h4>
+<div class="flow"><span>İstifadəçinin səhifə / obyekt icazəsi</span><span>İstifadəçinin modul icazəsi</span><span>Rolun səhifə / obyekt icazəsi</span><span>Rolun modul icazəsi</span><span>Heç biri yoxdur → giriş yoxdur</span></div>
+<p>Soldan sağa ilk tapılan qayda qərarı verir. Yəni istifadəçi üçün qoyulan icazə rolu üstələyir (və <b>qadağan da edə bilər</b>), səhifə və ya obyekt üzrə tənzimləmə isə modulu üstələyir. Administrator həmişə hər şeyə malikdir.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/80-access-save.png" alt="İcazələri yadda saxla"><figcaption>Matrisin sonu</figcaption></figure>
+<ol class="legend"><li><b>İcazələri yadda saxla</b> — dəyişikliklər yalnız bu düymədən sonra qüvvəyə minir və audit jurnalına yazılır</li></ol>
+
+<h3>Giriş nəyə görə verilə bilər</h3>
+<div class="tw"><table>
+<tr><th>Səviyyə</th><th>Harada tənzimlənir</th></tr>
+<tr><td>Rol</td><td>Bu ekran → “Rol üzrə”</td></tr>
+<tr><td>İstifadəçi</td><td>Bu ekran → “İstifadəçi üzrə” (və ya İstifadəçilər cədvəlində “İcazələr”)</td></tr>
+<tr><td>Modul</td><td>Matrisin modul sətri (və ya Modullar cədvəlində “İcazələr”)</td></tr>
+<tr><td>Səhifə / Obyekt / İdxal növü</td><td>Matrisin modul altındakı sətirləri</td></tr>
+<tr><td>Menyu bəndi</td><td>Menyunun idarə edilməsi → bəndin “Yalnız bu rollara göstər” sahəsi (yalnız görünməyə təsir edir)</td></tr>
+<tr><td>Əməliyyat</td><td>Sütunlar: Bax, Yarat, Redaktə et, Sil, İxrac, Təsdiqlə</td></tr>
+</table></div>
+<div class="note tip"><b>Nümunə: bir istifadəçidən Dərəcələndirməni bağlamaq</b>“İstifadəçi üzrə” → istifadəçini seçin → “Dərəcələndirmə” modulunun <b>Bax</b> xanasında “✗ qadağan et” → <b>İcazələri yadda saxla</b>. İstifadəçinin menyusundan bütün dərəcələndirmə bəndləri itir, birbaşa ünvanlar və ixraclar da bağlanır.</div>
+<div class="note check"><b>Saxlamazdan əvvəl yoxlayın</b>Düzgün rol / istifadəçi seçilibmi · “Bax” qadağan ediləndə digər icazələrin də işləməyəcəyini nəzərə aldınızmı · “Nəticə” sütunu gözlədiyinizi göstərirmi.</div>
+</section>
+
+<!-- ═══════════ 25 ═══════════ -->
+<section class="sec" data-aud="admin" id="menyu-idare" data-grp="Platforma" data-title="Menyunun idarə edilməsi">
+<header><div class="num">{{#}}</div><h2>Menyunun idarə edilməsi</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>İdarəetmə → Menyunun idarə edilməsi</b>. Yan panel hər istifadəçi üçün bu cədvəldən qurulur.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/87-menu.png" alt="Menyunun idarə edilməsi"><figcaption>Menyu cədvəli — bəndlər bölmələrinin altında içəri çəkilmiş göstərilir</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni bölmə və ya bənd</li>
+  <li><b>Növ</b> — “Bölmə” (açılan siyahı) və ya “Obyekt” (keçid)</li>
+  <li><b>Açır</b> — bəndin apardığı ünvan</li>
+  <li><b>Rollar</b> — bənd yalnız müəyyən rollara göstərilirsə</li>
+  <li><b>↑ ↓</b> — sıranı dəyişir (sürükləmə yoxdur)</li>
+  <li><b>Redaktə et</b></li>
+  <li><b>Deaktiv et</b> — bəndi menyudan gizlədir, silmir</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/88-menu-add.png" alt="Menyu bəndi əlavə et"><figcaption>“Menyu bəndi əlavə et” pəncərəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Növ</b> — Menyu bəndi (keçid) və ya Bölmə (açılan siyahı)</li>
+  <li><b>Yuxarı bölmə</b> — bəndin hansı bölmənin altında (alt menyu kimi) görünəcəyi; “(ən yuxarı səviyyə)” seçilərsə, bənd bölmələrlə yanaşı durur</li>
+  <li><b>Başlıq (AZ)</b> və <b>Başlıq (EN)</b></li>
+  <li><b>İkon</b> — hazır siyahıdan seçilir</li>
+  <li><b>Səhifə qurucusundakı səhifəni açır</b> — və ya sağdakı sahədə daxili <b>marşrut</b> (məs. <code>/positions</code>, obyekt ekranı <code>/e/&lt;kod&gt;</code>)</li>
+</ol>
+<dl class="fields">
+  <dt>Sıra</dt><dd>Eyni səviyyədəki bəndlər arasında yeri</dd>
+  <dt>Modul</dt><dd>Bənd yalnız modul aktiv olduqda və istifadəçinin modula baxış icazəsi olduqda göstərilir</dd>
+  <dt>Yalnız bu rollara göstər</dt><dd>Heç biri seçilməyibsə, görünmə yalnız icazələrə görə müəyyən olunur</dd>
+  <dt>Menyuda görünür</dt><dd>İşarə götürülərsə, bənd gizlədilir, lakin səhifə ünvanla açıla bilir</dd>
+</dl>
+<h3>Açılan bölmələr necə işləyir</h3>
+<ul class="ticks">
+  <li>Bölmə yalnız istifadəçi onun <b>ən azı bir</b> bəndini aça bildikdə göstərilir.</li>
+  <li>İstifadəçi bölməyə klikləyəndə o açılır / bağlanır və bu vəziyyət istifadəçinin hesabında saxlanılır.</li>
+  <li>Marşrut yalnız sistemin daxili ünvanı ola bilər — xarici sayta keçid qəbul edilmir.</li>
+</ul>
+<div class="note bad"><b>Menyu icazə deyil</b>Bəndi gizlətmək səhifəni qorumur. Səhifəni bağlamaq üçün <a href="#giris">Girişin idarə edilməsi</a> ekranından istifadə edin.</div>
+</section>
+
+<!-- ═══════════ 26 ═══════════ -->
+<section class="sec" data-aud="admin" id="modullar" data-grp="Platforma" data-title="Modullar, obyektlər və iş axınları">
+<header><div class="num">{{#}}</div><h2>Modullar, obyektlər və iş axınları</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<h3>Modulların idarə edilməsi</h3>
+<p>Modul konteynerdir: səhifələri, obyektləri, menyu bəndlərini və icazələri qruplaşdırır.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/85-modules.png" alt="Modullar"><figcaption>Modulların idarə edilməsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni modul</li>
+  <li><b>sistem</b> nişanı — daxili modul (Dərəcələndirmə, Hesabatlar, İdarəetmə); silinə və deaktiv edilə bilməz</li>
+  <li><b>İcazələr</b> — modulun icazə matrisinə keçid</li>
+  <li><b>Deaktiv et</b> — modulun səhifələri və menyu bəndləri hamı üçün bağlanır; məlumat silinmir</li>
+</ol>
+<p>Modul yalnız ona aid səhifə, obyekt və menyu bəndi qalmadıqda silinə bilər. Dərəcələndirmə modulu öz hesablama mühərrikini saxlayır və burada tənzimlənmir.</p>
+
+<h3>Obyektlər və formalar</h3>
+<p>Obyekt — tipli sahələrin siyahısıdır (məs. “Səriştə”, “Qiymətləndirmə dövrü”). Sistem onun formasını, siyahısını, axtarışını, Excel ixracını və icazə yoxlamalarını bu siyahıdan özü yaradır — SQL və kod olmadan.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/96-entities.png" alt="Obyektlər"><figcaption>Obyektlər və formalar</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni obyekt (Kod, Ad AZ, Ad EN, Modul)</li>
+  <li><b>İş axını</b> — obyektə bağlanmış təsdiq axını</li>
+  <li><b>Əhatə sahəsi</b> — struktur məhdudiyyətinin hansı sahəyə görə tətbiq olunduğu</li>
+  <li><b>Bax</b> — obyektin hazır ekranı (<code>/e/&lt;kod&gt;</code>)</li>
+  <li><b>Redaktə et</b> — sahələrin siyahısı</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/97-entity-fields.png" alt="Obyektin sahələri"><figcaption>Obyektin sahələri — forma məhz bu siyahıdır</figcaption></figure>
+<ol class="legend">
+  <li><b>Yaradılmış ekranı aç</b></li>
+  <li><b>Əlavə et</b> — yeni sahə</li>
+  <li><b>Sahənin növü</b></li>
+  <li><b>Məlumat mənbəyi / Qayda</b> — əlaqə mənbəyi və ya düstur</li>
+  <li><b>Redaktə et</b></li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/98-field-add.png" alt="Sahə əlavə et"><figcaption>“Sahə əlavə et” pəncərəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Sahənin növü</b></li>
+  <li><b>Məcburi</b> · Görünür · Redaktə oluna bilir · Aktiv</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Sahə növləri</th><th>Əlaqə mənbələri</th><th>Yoxlama və qaydalar</th></tr>
+<tr><td>Mətn · Uzun mətn · Ədəd · Tarix · Açılan siyahı · Çoxlu seçim · Bəli/Xeyr · Əlaqə (bağlı məlumat) · Düstur (hesablanan) · Əlavə fayl</td><td>Vəzifələr · Struktur vahidləri · İstifadəçilər (məs. rəhbər) · Rollar · Dərəcələr · istənilən başqa obyekt; “Bir neçə dəyərə icazə ver” seçimi</td><td>Minimum · Maksimum · Maksimum uzunluq · Standart dəyər · Düstur · “Yalnız bu halda görünür” şərti</td></tr>
+</table></div>
+<p>Düstur sahəsi eyni qeydin digər sahələrinin kodlarından istifadə edir, məs. <code>ROUND(goal_score * 60% + competency_score * 40%, 1)</code>. Funksiyalar: <code>IF, AND, OR, NOT, MIN, MAX, SUM, ABS, ROUND, AVG, WEIGHTED, MAP</code>.</p>
+<div class="note info"><b>Seçicilər</b>Ayrıca “işçi seçicisi” və ya “struktur seçicisi” komponenti yoxdur — bunlar <b>Əlaqə</b> növlü sahələrdir: işçi seçimi “İşçi” obyektinə, struktur seçimi “Struktur vahidləri”nə, rəhbər seçimi “İstifadəçilər”ə əlaqədir.</div>
+
+<h3>İş axınları</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/99-workflows.png" alt="İş axınları"><figcaption>Nümunə iş axını: “Qiymətləndirmənin təsdiqi”</figcaption></figure>
+<ol class="legend">
+  <li><b>Statuslar</b> — qeydin keçə biləcəyi vəziyyətlər</li>
+  <li><b>başlanğıc</b> — yeni qeydlər bu statusda yaranır</li>
+  <li><b>yalnız oxunur</b> — bu statusda qeyd redaktə edilə bilmir</li>
+  <li><b>İcazə verilən status dəyişiklikləri</b> — hansı statusdan hansına keçmək olar</li>
+  <li><b>Kim</b> — hansı rol, hansı icazə ilə (Redaktə et / Təsdiqlə), şərh məcburidirmi</li>
+</ol>
+<p>İş axını “Obyektlər və formalar”da obyektə bağlanır. Status dəyişikliyinə yalnız tənzimlənmiş keçid üzrə, göstərilən rollar üçün və göstərilən icazə ilə yol verilir; hər dəyişiklik audit jurnalına yazılır.</p>
+</section>
+
+<!-- ═══════════ 27 ═══════════ -->
+<section class="sec" data-aud="admin" id="sehife" data-grp="Platforma" data-title="Səhifə qurucusu">
+<header><div class="num">{{#}}</div><h2>Səhifə qurucusu</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>İdarəetmə → Səhifə qurucusu</b>. Səhifələr hazır komponent kitabxanasından yığılır və konfiqurasiya kimi saxlanılır. Səhifələrdə HTML və ya skript ola bilməz — yalnız siyahıdakı komponentlər.</p>
+<div class="flow"><span>1. Səhifə yarat</span><span>2. AZ/EN başlıq</span><span>3. Marşrut</span><span>4. Menyuya əlavə</span><span>5. Komponentlər</span><span>6. Sahələri tənzimlə</span><span>7. Ön baxış</span><span>8. Dərc et</span><span>9. Giriş ver</span></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/89-pages.png" alt="Səhifə qurucusu"><figcaption>Səhifələrin siyahısı</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni səhifə</li>
+  <li><b>Marşrut</b> — səhifənin ünvanı (<code>/p/…</code>)</li>
+  <li><b>Giriş</b> — səhifənin giriş rejimi</li>
+  <li><b>Status</b> — Qaralama / Dərc edilib / Arxiv</li>
+  <li><b>Bax</b> — səhifəni açır</li>
+  <li><b>Redaktə et</b> — qurucunu açır</li>
+</ol>
+
+<h3>Addım 1–4. Səhifəni yaradın</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/90-page-add.png" alt="Səhifə əlavə et"><figcaption>“Səhifə əlavə et” pəncərəsi (nümunə dəyərlərlə)</figcaption></figure>
+<ol class="legend">
+  <li><b>Başlıq (AZ)</b> və <b>Başlıq (EN)</b></li>
+  <li><b>Marşrut</b> — <code>/p/&lt;marşrut&gt;</code> kimi açılır, məs. <code>performance/plans</code></li>
+  <li><b>Modul</b> — səhifənin aid olduğu modul (icazələr moduldan gəlir)</li>
+  <li><b>Menyu bölməsinə əlavə et</b> — seçilərsə, menyu bəndi avtomatik yaranır</li>
+  <li><b>Səhifə yarat</b> — səhifə <b>qaralama</b> kimi yaranır</li>
+</ol>
+
+<h3>Addım 5–6. Komponentləri əlavə edin və tənzimləyin</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/91-page-builder.png" alt="Səhifə qurucusu redaktoru"><figcaption>Qurucu: solda tərtibat, sağda səhifə tənzimləmələri</figcaption></figure>
+<ol class="legend">
+  <li><b>Ön baxış</b></li>
+  <li><b>Dərcdən çıxar</b> (qaralama səhifədə bu düymə “Dərc et”dir)</li>
+  <li><b>Arxivləşdir</b></li>
+  <li><b>Sətir</b> — səhifə sətirlərdən, sətir sütunlardan ibarətdir</li>
+  <li><b>Komponent</b> (burada “Məlumat kartı”) və onun sahələri</li>
+  <li><b>↑ ↓</b> — sətrin / komponentin yerini dəyişir</li>
+  <li><b>Çıxar</b> — sətri / komponenti silir</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/92-page-builder-row.png" alt="Sətir və komponentlər"><figcaption>Dörd sütunlu sətir: hər sütunda bir KPI kartı</figcaption></figure>
+<ol class="legend">
+  <li><b>KPI kartı</b> — Etiket (AZ/EN), Obyekt, Hesablama, Sahə</li>
+  <li><b>Hesablama</b> — count, sum, avg, min, max</li>
+</ol>
+<p>Hər sütunun <b>eni</b> (full, 1/2, 1/3, 2/3, 1/4), “Kart” çərçivəsi və bölmə başlığı (AZ/EN) seçilir. Sütunun altındakı <b>+ Komponent əlavə et</b> siyahısından komponent seçilir.</p>
+<div class="tw"><table>
+<tr><th>Komponent</th><th>Nə göstərir</th><th>Əsas tənzimləmələri</th></tr>
+<tr><td>Başlıq</td><td>Bölmə başlığı</td><td>Mətn AZ/EN</td></tr>
+<tr><td>Mətn</td><td>Abzas</td><td>Mətn AZ/EN</td></tr>
+<tr><td>Məlumat kartı</td><td>Rəngli izah qutusu</td><td>Başlıq, mətn, ton (blue / amber / green)</td></tr>
+<tr><td>KPI kartı</td><td>Bir rəqəm</td><td>Obyekt, hesablama, sahə</td></tr>
+<tr><td>İcra göstəricisi</td><td>Hədəfə nisbətən irəliləyiş zolağı</td><td>Obyekt, hesablama, sahə, hədəf (100%)</td></tr>
+<tr><td>Diaqram</td><td>Qruplaşdırılmış sütunlu diaqram</td><td>Obyekt, qruplaşdırma, hesablama, sahə</td></tr>
+<tr><td>Məlumat cədvəli</td><td>Obyektin qeydləri: axtarış, filtrlər, ixrac, əlavə/redaktə (icazəyə görə); “yalnız oxunan” seçimi ilə sadə cədvəl</td><td>Obyekt, sütunlar, filtrlər</td></tr>
+<tr><td>Forma</td><td>Obyektin qeyd forması</td><td>Obyekt</td></tr>
+<tr><td>Düymə</td><td>Daxili səhifəyə keçid</td><td>Etiket, daxili ünvan</td></tr>
+<tr><td>Tablar</td><td>Bir neçə nişan altında məzmun</td><td>Nişanlar</td></tr>
+<tr><td>Akkordeon</td><td>Açılıb-bağlanan bölmələr</td><td>Bölmələr</td></tr>
+</table></div>
+<div class="note info"><b>Mövcud olmayanlar</b>Ayrıca “input”, “dropdown”, “filtr”, “axtarış”, “işçi seçicisi” və ya “struktur seçicisi” komponenti yoxdur. Giriş sahələri <b>obyektin sahələri</b>dir (Forma komponenti onları göstərir), filtr və axtarış isə <b>Məlumat cədvəli</b>nin seçimləridir. Sıra sürükləmə ilə yox, ↑ ↓ düymələri ilə dəyişir.</div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/93-page-builder-save.png" alt="Qaralamanı yadda saxla"><figcaption>Qurucunun sonu</figcaption></figure>
+<ol class="legend">
+  <li><b>Sətir əlavə et: 1 sütun</b> … <b>4 sütun</b> — hazır sətir şablonları</li>
+  <li><b>2/3 + 1/3</b> — geniş və dar sütun</li>
+  <li><b>Qaralamanı yadda saxla</b></li>
+</ol>
+
+<h3>Addım 7–9. Ön baxış, dərc və giriş</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/94-page-preview.png" alt="Ön baxış"><figcaption>Qaralamanın ön baxışı — yuxarıda sarı xəbərdarlıq və “Qurucuya qayıt” düyməsi</figcaption></figure>
+<ol class="steps">
+  <li><b>“Qaralamanı yadda saxla”</b></li>
+  <li><b>“Ön baxış”</b>Səhifəni istifadəçinin görəcəyi kimi göstərir. Siz dərc edənə qədər istifadəçilər dərc edilmiş versiyanı görür.</li>
+  <li><b>“Dərc et”</b>Qaralama dərc edilmiş versiyanı əvəz edir.</li>
+  <li><b>Girişi verin</b>Qurucunun sağındakı “Səhifə tənzimləmələri”ndə giriş rejimini seçin və <b>İcazələr</b> düyməsi ilə matrisdə rolları tənzimləyin.</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Status</th><th>Kim görür</th></tr>
+<tr><td><b>Qaralama</b></td><td>Yalnız Administrator (qurucu və ön baxış)</td></tr>
+<tr><td><b>Dərc edilib</b></td><td>İcazəsi olan istifadəçilər. Sonrakı redaktə yenidən dərc edənə qədər yalnız qaralamanı dəyişir</td></tr>
+<tr><td><b>Arxiv</b></td><td>Heç kim; səhifə silinmir. Dərc edilmiş səhifə silinə bilməz — əvəzində arxivləşdirin</td></tr>
+</table></div>
+</section>
+
+<!-- ═══════════ 28 ═══════════ -->
+<section class="sec" data-aud="admin" id="numune-modul" data-grp="Platforma" data-title="Nümunə: Performance Management modulu">
+<header><div class="num">{{#}}</div><h2>Yeni “Performance Management” modulu necə qurula bilər?</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<div class="note warn"><b>Bu bölmə nümunə konfiqurasiya prosesidir</b>Sistemdə “Fəaliyyətin idarə edilməsi (nümunə)” adlı modul artıq məhz bu yolla — yalnız Admin panelindəki alətlərlə — qurulub və işləyir. O, platformanın imkanlarını göstərmək üçündür, tam hazır Performance Management həlli deyil (məhdudiyyətlər aşağıda).</div>
+<ol class="steps">
+  <li><b>Modulların idarə edilməsi → Əlavə et</b>Kod (kiçik hərflərlə, sonradan dəyişmir), <b>Ad (AZ): Performansın idarə olunması</b>, Ad (EN), ikon.
+    <figure class="shot mid"><img loading="lazy" src="{{shots}}/86-module-add.png" alt="Modul əlavə et"><figcaption>“Modul əlavə et” pəncərəsi (nümunə dəyərlərlə, saxlanılmayıb)</figcaption></figure></li>
+  <li><b>Obyektlər və formalar → Əlavə et: “Səriştə” (Competency)</b>Sahələr: ad, təsvir, kateqoriya və s.</li>
+  <li><b>Obyekt: “Qiymətləndirmə dövrü” (Performance Cycle)</b>Sahələr: ad, başlanğıc və son tarix, status.</li>
+  <li><b>Obyekt: “Fəaliyyətin qiymətləndirilməsi”</b>İşçi (əlaqə), Rəhbər (əlaqə: istifadəçilər), Qiymətləndirmə dövrü (əlaqə), Hədəflər üzrə bal, <b>Səriştələr</b> (əlaqə, bir neçə dəyər), Səriştələr üzrə bal, Rəhbərin rəyi, Yekun bal (düstur), Yekun nəticə (düstur).</li>
+  <li><b>İş axınları</b>Qaralama → Təqdim edilib → Rəhbərin baxışı → HR baxışı → Təsdiqlənib / Rədd edilib → Bağlanıb; axını obyektə bağlayın.</li>
+  <li><b>Səhifə qurucusu → Əlavə et</b>Qiymətləndirmə səhifəsi: “Məlumat cədvəli” komponenti (obyekt: Fəaliyyətin qiymətləndirilməsi).</li>
+  <li><b>Panel səhifəsi</b>KPI kartları, icra göstəricisi və diaqramlar.</li>
+  <li><b>Girişin idarə edilməsi</b>Hər rol üçün modul üzrə Bax / Yarat / Redaktə et / Təsdiqlə.</li>
+  <li><b>Menyunun idarə edilməsi</b>“Fəaliyyət” bölməsi və bəndləri (səhifə yaradarkən avtomatik də əlavə oluna bilər).</li>
+  <li><b>Ön baxış</b></li>
+  <li><b>Dərc et</b></li>
+</ol>
+<h3>Hazır nümunə modul necə görünür</h3>
+<div class="pair">
+  <figure class="shot"><img loading="lazy" src="{{shots}}/95-performance-dashboard.png" alt="Fəaliyyət paneli"><figcaption>“Fəaliyyət paneli” — məlumat kartı, KPI kartları, diaqramlar (hələ qeyd yoxdur)</figcaption></figure>
+  <figure class="shot"><img loading="lazy" src="{{shots}}/100-dynamic-page-grid.png" alt="Qiymətləndirmələr səhifəsi"><figcaption>“Qiymətləndirmələr” səhifəsi — məlumat cədvəli</figcaption></figure>
+</div>
+<ol class="legend">
+  <li><b>Filtrlə</b> — axtarış və status / nəticə filtrləri</li>
+  <li><b>Excel-ə ixrac</b> — İxrac icazəsi olanlar üçün</li>
+  <li><b>Əlavə et</b> — Yarat icazəsi olanlar üçün</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/101-dynamic-record-form.png" alt="Qeyd forması"><figcaption>Obyektin sahələrindən avtomatik yaranan forma. “Yekun bal” və “Yekun nəticə” saxlanarkən düsturla hesablanır</figcaption></figure>
+<h3>Hazırkı məhdudiyyətlər</h3>
+<ul class="ticks no">
+  <li>Obyektlər arası avtomatik cəmləmə yoxdur: düstur yalnız öz qeydinin sahələrini görür (məs. hədəflər üzrə bal hədəf qeydlərindən avtomatik toplanmır — əl ilə daxil edilir).</li>
+  <li>İş axınında bildirişlər (e-poçt) və çoxpilləli avtomatik təsdiq zənciri yoxdur.</li>
+  <li>Sıra sürükləmə ilə deyil, ↑ ↓ düymələri ilə dəyişir.</li>
+  <li>“Bir-birə” əlaqənin unikallığı sistem tərəfindən məcbur edilmir.</li>
+</ul>
+</section>
+
+<!-- ═══════════ 29 ═══════════ -->
+<section class="sec" data-aud="admin" id="brend" data-grp="Platforma" data-title="Brendinq / Görünüş">
+<header><div class="num">{{#}}</div><h2>Brendinq / Görünüş</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>İdarəetmə → Brendinq / Görünüş</b>. Sistemin loqoları və rəngləri. Dəyişikliklər saxlanılan kimi bütün istifadəçilər üçün qüvvəyə minir.</p>
+
+<h3>Loqolar</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/81-branding-logos.png" alt="Loqolar"><figcaption>Loqo bölməsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Əsas loqo</b> — hər yerdə istifadə olunur, əgər fona daha uyğun variant yoxdursa</li>
+  <li><b>Açıq loqo (istəyə bağlı)</b> — tünd fonlar üçün, məsələn tünd yan panel</li>
+  <li><b>Tünd loqo (istəyə bağlı)</b> — açıq fonlar üçün, məsələn giriş kartı və açıq başlıq</li>
+  <li><b>Əsas loqonun özü tünddür / açıqdır</b> — fayl seçiləndə avtomatik müəyyən edilir; ön baxış düzgün görünmürsə, əl ilə dəyişin</li>
+  <li><b>Ön baxış</b> paneli</li>
+</ol>
+<ol class="steps">
+  <li><b>“Choose File” ilə faylı seçin</b>PNG, JPG və ya sadə SVG, hər biri 512 KB-dək. Seçilən şəkil dərhal qutuda və ön baxışda görünür.</li>
+  <li><b>Lazım gələrsə variantları əlavə edin</b>Tünd yan panel üçün açıq loqo, açıq fon üçün tünd loqo.</li>
+  <li><b>Ön baxışı yoxlayın və “Dəyişiklikləri yadda saxla” basın</b></li>
+</ol>
+<p>Loqonu çıxarmaq üçün onun qutusundakı <b>Çıxar</b> işarəsini qoyub saxlayın.</p>
+<h4>Hansı loqo harada göstərilir</h4>
+<div class="tw"><table>
+<tr><th>Fon</th><th>İstifadə olunan loqo</th></tr>
+<tr><td>Tünd (məs. tünd yan panel)</td><td>Açıq loqo → yoxdursa, əsas loqo açıqdırsa özü → əks halda əsas loqo <b>ağ altlığın</b> üzərində</td></tr>
+<tr><td>Açıq (giriş kartı, açıq başlıq, hesabatlar)</td><td>Tünd loqo → yoxdursa, əsas loqo tünddürsə özü → əks halda əsas loqo <b>tünd altlığın</b> üzərində</td></tr>
+</table></div>
+<p>Yəni yalnız bir loqo yükləsəniz də, o, hər fonda görünən qalır: sistem lazım olan yerdə onun arxasına kontrast altlıq qoyur. Loqo heç vaxt dartılmır və kəsilmir — nisbətləri saxlanılır.</p>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/82-branding-preview.png" alt="Ön baxış"><figcaption>Ön baxış: loqo və rənglər dörd yerdə</figcaption></figure>
+<ol class="legend">
+  <li><b>Giriş səhifəsi</b></li>
+  <li><b>Başlıq</b> — loqo yuxarı zolaqda yan panel yığıldıqda göstərilir</li>
+  <li><b>Açıq yan panel</b></li>
+  <li><b>Yığılmış yan panel</b></li>
+</ol>
+
+<h3>Rənglər</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/83-branding-colors.png" alt="Rənglər"><figcaption>Rənglər və saxlama düymələri</figcaption></figure>
+<ol class="legend">
+  <li><b>Rəng seçici</b> — rəngli kvadrata klikləyəndə brauzerin rəng seçicisi açılır</li>
+  <li><b>HEX kodu</b> — rəngi əl ilə yazmaq üçün (məs. <code>#a22a2c</code>)</li>
+  <li><b>Standart</b> — yalnız bu rəngi ilkin dəyərinə qaytarır</li>
+  <li><b>Dəyişiklikləri yadda saxla</b>; yanında <b>Ləğv et</b> saxlanılmamış dəyişiklikləri atır</li>
+  <li><b>Standarta qaytar</b> — bütün rəngləri ilkin vəziyyətə qaytarır və bütün loqoları çıxarır (təsdiq soruşur)</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Rəng</th><th>Harada istifadə olunur</th></tr>
+<tr><td>Əsas rəng</td><td>Keçidlər, aktiv bölmələr, vurğular və dərəcə nişanları</td></tr>
+<tr><td>İkinci rəng</td><td>Diaqramlarda birinci məlumat sırası</td></tr>
+<tr><td>Vurğu rəngi</td><td>Diaqramlarda ikinci məlumat sırası</td></tr>
+<tr><td>Fon</td><td>Kartların arxasındakı səhifə fonu</td></tr>
+<tr><td>Yan panel</td><td>Naviqasiya yan paneli və giriş səhifəsi</td></tr>
+<tr><td>Başlıq</td><td>Yuxarı zolaq</td></tr>
+<tr><td>Düymə rəngi</td><td>Əsas əməliyyat düymələri</td></tr>
+</table></div>
+<ul class="ticks">
+  <li><b>Oxunaqlılıq</b> bloku kontrast problemi olarsa xəbərdarlıq edir. Yan panel, başlıq və düymələrdəki mətn avtomatik olaraq tünd və ya açıq rəngə keçir.</li>
+  <li>Hər dəyişiklik audit jurnalına yazılır (loqo üçün yalnız fayl adı və ölçüsü, şəklin özü yox).</li>
+  <li><b>Brendinq hesablamalara təsir etmir</b> — yalnız görünüşdür.</li>
+</ul>
+</section>
+
+<!-- ═══════════ 30 ═══════════ -->
+<section class="sec" data-aud="admin" id="audit" data-grp="Administrator" data-title="Audit jurnalı">
+<header><div class="num">{{#}}</div><h2>Audit jurnalı</h2></header>
+<p class="who">Kim görür: <span class="role a">Yalnız Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>İdarəetmə → Audit jurnalı</b>. Hər qayda, parametr, qiymətləndirmə, istifadəçi, icazə və görünüş dəyişikliyi burada qeyd olunur. Jurnal redaktə edilə və silinə bilməz.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/84-audit.png" alt="Audit jurnalı"><figcaption>Audit jurnalı</figcaption></figure>
+<ol class="legend">
+  <li><b>Axtar</b> — istifadəçi, obyekt və ya dəyər üzrə</li>
+  <li><b>Nə dəyişib</b> — obyekt növünə görə filtr (Qiymətləndirmə, Brendinq, Amil, Parametr, Vəzifə, İstifadəçi və s.)</li>
+  <li><b>İstifadəçi</b> — dəyişikliyi kim edib</li>
+  <li><b>Əməliyyat</b> — Giriş, Yaradılma, Dəyişiklik, Silinmə, Nəticə</li>
+  <li><b>Köhnə dəyər</b></li>
+  <li><b>Yeni dəyər</b></li>
+  <li><b>Model versiyası</b> — dəyişiklik hansı versiyaya aiddir (sağda, lazım gəlsə cədvəli üfüqi sürüşdürün)</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Sütun</th><th>Mənası</th></tr>
+<tr><td>Tarix / vaxt (UTC)</td><td>Əməliyyatın vaxtı. UTC ilə göstərilir — Bakı vaxtı üçün 4 saat əlavə edin</td></tr>
+<tr><td>Obyekt</td><td>Nə dəyişib və onun identifikatoru (məs. vəzifənin Pcode-u)</td></tr>
+<tr><td>Sahə</td><td>Konkret hansı sahə (məs. göstəricinin adı və ya “Grade”)</td></tr>
+<tr><td>“Nəticə” əməliyyatı</td><td>Qiymətləndirmə nəticəsində bal və ya dərəcənin dəyişməsi</td></tr>
+</table></div>
+<p>Səhifənin sonundakı <b>Daha köhnə →</b> düyməsi əvvəlki qeydləri göstərir.</p>
+<div class="note info"><b>Niyə vacibdir</b>Audit jurnalı “bu vəzifənin dərəcəsi niyə dəyişdi?”, “bu parametri kim və nə vaxt dəyişdi?” suallarına sübutla cavab verir. Məhz buna görə jurnalda izi olan istifadəçi silinmir, yalnız deaktiv edilir, hesablar isə paylaşılmamalıdır.</div>
+</section>
+
+<!-- ═══════════ 31 ═══════════ -->
+<section class="sec" id="problemler" data-grp="Kömək" data-title="Tez-tez rast gəlinən problemlər">
+<header><div class="num">{{#}}</div><h2>Tez-tez rast gəlinən problemlər</h2></header>
+<details class="prob" open><summary>Sistemə daxil ola bilmirəm</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>E-poçt və ya şifrə səhv yazılıb (Caps Lock, klaviatura dili); hesab deaktiv edilib; rolunuz deaktiv edilib.</dd>
+  <dt>Həll</dt><dd>Məlumatı yenidən diqqətlə yazın. Alınmırsa, şirkət administratoru “İstifadəçilər və giriş”də hesabın “Aktiv” olduğunu yoxlasın və lazım gələrsə yeni şifrə təyin etsin. “Şirkətinizin girişi dayandırılıb” yazılırsa, sistem təminatçısı ilə əlaqə saxlayın.</dd></dl></div></details>
+<details class="prob"><summary>Menyuda lazım olan bənd görünmür</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Rolunuzun həmin modula “Bax” icazəsi yoxdur; bənd və ya modul deaktiv edilib; bənd yalnız müəyyən rollara göstərilir; bölmə bağlıdır; yan panel yığılıb.</dd>
+  <dt>Həll</dt><dd>Bölmənin başlığına klikləyib açın. Yenə yoxdursa, Administrator Girişin idarə edilməsi və Menyunun idarə edilməsi ekranlarını yoxlasın.</dd></dl></div></details>
+<details class="prob"><summary>“Rolunuzun bu səhifəyə girişi yoxdur.” xəbərdarlığı çıxır</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Səhifə rolunuzun icazə səviyyəsi üçün bağlıdır (məs. Admin paneli, Audit jurnalı; Struktur rəhbəri üçün What-If) və ya modula “Bax” icazəniz yoxdur.</dd>
+  <dt>Həll</dt><dd>Bu, səhv deyil — sistem sizi Əsas panelə qaytarır. Giriş həqiqətən lazımdırsa, Administratora müraciət edin.</dd></dl></div></details>
+<details class="prob"><summary>Qeyd silinmir</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Tarixçə qorunur: vəzifənin qiymətləndirməsi var; struktur vahidinin vəzifələri və ya alt vahidləri var; istifadəçi audit jurnalında var; rolun istifadəçiləri var; versiya aktiv və ya arxivdir; parametr və ya düstur hələ istifadə olunur; səhifə dərc edilib.</dd>
+  <dt>Həll</dt><dd>Silmək əvəzinə <b>Deaktiv et</b> (səhifə üçün <b>Arxivləşdir</b>) istifadə edin. Təsdiq pəncərəsi səbəbi yazır.</dd></dl></div></details>
+<details class="prob"><summary>Aktiv modeldə “Redaktə et” düymələri yoxdur</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Aktiv və arxiv versiyaların qaydaları yalnız oxunur.</dd>
+  <dt>Həll</dt><dd>“Qaralama nüsxə yarat” → qaralamada dəyişin → What-If-də yoxlayın → aktivləşdirin. Yalnız görünən adlar (AZ/EN) aktiv versiyada da dəyişir.</dd></dl></div></details>
+<details class="prob"><summary>What-If nəticəsi real nəticələrə düşmür</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Bu, nəzərdə tutulmuş davranışdır: What-If heç nə saxlamır.</dd>
+  <dt>Həll</dt><dd>Bir vəzifə üçün — qiymətləndirmə formasında “Qiymətləndirməni yadda saxla”. Qaydalar üçün — dəyişikliyi qaralama versiyada edib versiyanı aktivləşdirin.</dd></dl></div></details>
+<details class="prob"><summary>Struktur rəhbəri başqa strukturu görmür və ya vəzifə səhifəsi “tapılmadı” göstərir</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Rol yalnız təyin edilmiş vahidi (və işarələnibsə, alt vahidlərini) görür. Əhatədən kənar vəzifənin ünvanı açılmır.</dd>
+  <dt>Həll</dt><dd>Administrator “İstifadəçilər və rollar → Redaktə et”də təyin edilmiş vahidi və “Alt struktur vahidləri daxil olsun” işarəsini yoxlasın. Yuxarıdakı “Giriş əhatəsi” zolağı cari əhatəni göstərir.</dd></dl></div></details>
+<details class="prob"><summary>İstifadəçi yeni yaradılmış səhifəni görmür</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Səhifə hələ qaralamadır (dərc edilməyib); modul deaktivdir; rolun modula və ya səhifəyə “Bax” icazəsi yoxdur; menyu bəndi yaradılmayıb və ya gizlidir.</dd>
+  <dt>Həll</dt><dd>Səhifə qurucusunda statusu yoxlayın → <b>Dərc et</b>; Girişin idarə edilməsində icazəni; Menyunun idarə edilməsində bəndi yoxlayın.</dd></dl></div></details>
+<details class="prob"><summary>Loqo görünmür və ya yüklənmir</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Fayl 512 KB-dən böyükdür və ya formatı PNG / JPG / sadə SVG deyil; “Dəyişiklikləri yadda saxla” basılmayıb; loqonun tonu (tünd / açıq) səhv göstərilib.</dd>
+  <dt>Həll</dt><dd>Faylı kiçildin və ya formatını dəyişin, saxlayın, səhifəni yeniləyin (<kbd>Ctrl</kbd>+<kbd>F5</kbd>). Loqo fonda itirsə, Brendinq səhifəsində “Əsas loqonun özü” seçimini düzəldin və ya həmin fon üçün ayrıca variant yükləyin.</dd></dl></div></details>
+<details class="prob"><summary>Dil dəyişmir və ya bəzi adlar başqa dildə qalır</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Amil, variant, parametr və ya rol üçün həmin dildə ad daxil edilməyib — belə halda əsas ad göstərilir. Brauzer köhnə səhifəni saxlayıb.</dd>
+  <dt>Həll</dt><dd>AZ | EN düyməsinə yenidən klikləyin, səhifəni yeniləyin. Çatışmayan adları Administrator model versiyasında “Ad (AZ) / Ad (EN)” sahələrində doldursun.</dd></dl></div></details>
+<details class="prob"><summary>Cavabları dəyişmədiyim vəzifənin dərəcəsi dəyişib</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Dərəcə hədləri toplunun ən yüksək balına bağlıdır. Başqa vəzifənin qiymətləndirilməsi, deaktiv edilməsi və ya əlavə olunması hədləri sürüşdürüb.</dd>
+  <dt>Həll</dt><dd>Audit jurnalında “Nəticə” əməliyyatlarına baxın. Bu asılılıq arzuolunmazdırsa, Administrator qaralama versiyada sabit dərəcə sərhədlərinə keçə bilər.</dd></dl></div></details>
+<details class="prob"><summary>Vəzifə “Yoxlanılmalıdır” statusundadır</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Cavablardan biri variant siyahısında yoxdur (məsələn, variant sonradan deaktiv edilib).</dd>
+  <dt>Həll</dt><dd>Qiymətləndirmə formasını açın, “— seçilməyib —” qalan göstəricidə düzgün variantı seçin və saxlayın.</dd></dl></div></details>
+<details class="prob"><summary>İdxal zamanı sətirlər “Xəta” göstərir və ya idxal edilmir</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Məcburi sahə boşdur; ədəd əvəzinə mətn yazılıb; eyni Pcode faylda iki dəfə gəlir; cavab göstəricinin variantlarından biri deyil; vəzifə və ya yuxarı struktur vahidi tapılmır.</dd>
+  <dt>Həll</dt><dd>Ön baxışdakı “Yoxlama” cədvəlinə baxın və ya <b>Xəta hesabatını endir</b>. Sətirləri Excel-də düzəldib faylı yenidən yükləyin. Xətalı sətirlər heç vaxt saxlanılmır.</dd></dl></div></details>
+<details class="prob"><summary>İdxal mövcud vəzifəni yeniləmir</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Rejim “Yeniləri yarat, mövcudları ötür”dür; və ya vəzifənin qiymətləndirməsi var və fayl ballanan sahəni dəyişərdi.</dd>
+  <dt>Həll</dt><dd>Ön baxışda rejimi “Yeniləri yarat və mövcudları yenilə” edin; ballanan sahələr üçün əlavə olaraq icazə qutusunu işarələyin və <b>Uyğunlaşdırmanı tətbiq et</b> basın.</dd></dl></div></details>
+<details class="prob"><summary>Sistem Excel sütununu tanımır</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Başlıq sistem sahəsinin adından fərqlidir və ya başlıqlar birinci sətirdə deyil.</dd>
+  <dt>Həll</dt><dd>“Sütunların uyğunlaşdırılması”nda sahənin qarşısında düzgün sütunu seçin və ya şablonu endirib onun başlıqlarından istifadə edin.</dd></dl></div></details>
+<details class="prob"><summary>“Məlumatların idxalı” bəndi menyuda yoxdur</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>İdxal yalnız Administrator və HR icazə səviyyəli rollar üçündür və “Məlumatların idxalı” moduluna “Bax” icazəsi tələb edir.</dd>
+  <dt>Həll</dt><dd>Administrator Girişin idarə edilməsində rolun və ya istifadəçinin idxal icazələrini yoxlasın.</dd></dl></div></details>
+<details class="prob"><summary>Yeni istifadəçi əlavə edə bilmirəm / “İstifadəçi limiti tamamlanıb”</summary><div><dl>
+  <dt>Mümkün səbəb</dt><dd>Hesabları yalnız Sistem sahibi yaradır; şirkətin lisenziyalı istifadəçi sayı dolub və ya deaktiv hesabı aktivləşdirmək üçün boş yer yoxdur.</dd>
+  <dt>Həll</dt><dd>Artıq lazım olmayan hesabı deaktiv edin (yer boşalır) və ya lisenziyanın artırılması üçün sistem təminatçısı ilə əlaqə saxlayın.</dd></dl></div></details>
+</section>
+
+<!-- ═══════════ 32 ═══════════ -->
+<section class="sec" id="tecrube" data-grp="Kömək" data-title="Ən yaxşı təcrübələr">
+<header><div class="num">{{#}}</div><h2>Ən yaxşı təcrübələr</h2></header>
+<div class="cards">
+  <div class="cardx"><h4>Aktiv modeli birbaşa dəyişməyin</h4><p>Sistem onsuz da icazə vermir — həmişə qaralama ilə işləyin.</p></div>
+  <div class="cardx"><h4>Dəyişiklikdən əvvəl qaralama yaradın</h4><p>Qaralamaya mənalı ad verin: il və dəyişikliyin mahiyyəti.</p></div>
+  <div class="cardx"><h4>What-If istifadə edin</h4><p>Aktivləşdirməzdən əvvəl neçə vəzifənin dərəcəsi və büdcənin necə dəyişdiyinə baxın.</p></div>
+  <div class="cardx"><h4>Tarixi məlumatı silməyin</h4><p>Vəzifə, struktur, istifadəçi üçün “Deaktiv et” seçin.</p></div>
+  <div class="cardx"><h4>Minimum zəruri giriş</h4><p>İstifadəçiyə yalnız işi üçün lazım olan rolu və struktur əhatəsini verin.</p></div>
+  <div class="cardx"><h4>Lisenziya yerlərini boş saxlamayın</h4><p>İşdən çıxan istifadəçini deaktiv edin — yer boşalır və yeni hesab üçün istifadə oluna bilər.</p></div>
+  <div class="cardx"><h4>Admin hesabını paylaşmayın</h4><p>Hər şəxsin öz hesabı olsun — audit izi yalnız belə mənalıdır.</p></div>
+  <div class="cardx"><h4>Yeni modulu əvvəl sınayın</h4><p>Səhifələri qaralamada qurun, test qeydləri ilə yoxlayın.</p></div>
+  <div class="cardx"><h4>Dərc etməzdən əvvəl Ön baxış</h4><p>Səhifəni həm AZ, həm EN dilində yoxlayın.</p></div>
+  <div class="cardx"><h4>Vəzifəni qiymətləndirin, şəxsi yox</h4><p>Cavablar vəzifənin tələblərini əks etdirməlidir.</p></div>
+  <div class="cardx"><h4>Saxlamazdan əvvəl ön baxış</h4><p>Xüsusilə yüksək ballı vəzifələrdə — onlar bütün hədlərə təsir edir.</p></div>
+  <div class="cardx"><h4>Ehtiyat nüsxə</h4><p>Böyük dəyişiklikdən (idxal, aktivləşdirmə) əvvəl verilənlər bazasının ehtiyat nüsxəsini sistemi quraşdıran şəxsdən xahiş edin.</p></div>
+  <div class="cardx"><h4>İdxaldan əvvəl ön baxış</h4><p>Sayğacları və xətaları oxuyun; “mövcudları yenilə” rejimini yalnız lazım olanda seçin.</p></div>
+  <div class="cardx"><h4>İlkin şifrələri dəyişin</h4><p>İlk girişdən sonra hər istifadəçi şifrəsini yeniləsin.</p></div>
+</div>
+</section>
+
+<!-- ═══════════ 33 ═══════════ -->
+<section class="sec" data-aud="admin" id="qisa-admin" data-grp="Qısa bələdçilər" data-title="Administrator üçün qısa bələdçi">
+<header><div class="num">{{#}}</div><h2>Administrator üçün gündəlik proses</h2></header>
+<div class="quick">
+<div class="flow"><span>Giriş</span><span>Əsas panel</span><span>İstifadəçi / struktur yoxlaması</span><span>Admin dəyişiklikləri</span><span>Qaralama</span><span>What-If</span><span>Aktivləşdir</span><span>Audit jurnalı</span></div>
+<ol class="steps">
+  <li><b>Daxil olun və Əsas panelə baxın</b>“Yoxlanılmalıdır” kartı 0-dan böyükdürsə, HR-a bildirin.</li>
+  <li><b>İstifadəçiləri və strukturları yoxlayın</b>İşdən çıxan → deaktiv (lisenziya yeri boşalır); yeni əməkdaş üçün hesabı sistem təminatçısından istəyin; Struktur rəhbərlərinin əhatəsi düzgündürmü.</li>
+  <li><b>Giriş sorğularını icra edin</b>Girişin idarə edilməsi → rol və ya istifadəçi üzrə → <b>İcazələri yadda saxla</b>.</li>
+  <li><b>Metodologiya dəyişikliyi varsa — yalnız qaralamada</b>Model versiyaları → Qaralama nüsxə yarat → dəyişin.</li>
+  <li><b>What-If-də yoxlayın və razılaşdırın</b></li>
+  <li><b>Aktivləşdirin</b>Köhnə versiya arxivə keçir, bütün vəzifələr yenidən hesablanır.</li>
+  <li><b>Audit jurnalına baxın</b>Günün dəyişikliklərinin gözlənilən olduğuna əmin olun.</li>
+</ol>
+</div>
+</section>
+
+<!-- ═══════════ 34 ═══════════ -->
+<section class="sec" id="qisa-hr" data-grp="Qısa bələdçilər" data-title="HR üçün qısa bələdçi">
+<header><div class="num">{{#}}</div><h2>HR üçün gündəlik proses</h2></header>
+<div class="quick">
+<div class="flow"><span>Giriş</span><span>Vəzifə</span><span>Qiymətləndirmə</span><span>Göstəricilər</span><span>Ön baxış</span><span>Nəzərdən keçir</span><span>Yadda saxla</span><span>Hesabat</span></div>
+<ol class="steps">
+  <li><b>Daxil olun</b></li>
+  <li><b>Vəzifələr</b>Yeni vəzifə → <b>Əlavə et</b>; mövcud → <b>Redaktə et</b>. Pcode, struktur, kateqoriya, iş ailəsi, işçi sayı, cari büdcə.</li>
+  <li><b>Vəzifələrin qiymətləndirilməsi → Qiymətləndir</b>“Gözləmədə” və “Yoxlanılmalıdır” nişanlarından başlayın.</li>
+  <li><b>Bütün göstəriciləri doldurun</b>“— seçilməyib —” qalmasın.</li>
+  <li><b>Nəticəyə ön baxış</b>Bal, dərəcə, diapazon, büdcə fərqi.</li>
+  <li><b>Hesablamanı nəzərdən keçirin</b>Hər göstəricinin balı məntiqlidirmi.</li>
+  <li><b>Qiymətləndirməni yadda saxla</b></li>
+  <li><b>Hesabatlar və ixrac</b>Lazımi .xlsx faylını yükləyin.</li>
+  <li><b>Çoxlu qeyd varsa — Məlumatların idxalı</b>Şablonu endirin, doldurun, ön baxışı yoxlayıb təsdiqləyin.</li>
+</ol>
+<p><b>HR nə edə bilməz:</b> Admin paneli, model qaydaları, istifadəçilər, icazələr, brendinq, audit jurnalı.</p>
+</div>
+</section>
+
+<!-- ═══════════ 35 ═══════════ -->
+<section class="sec" id="qisa-sm" data-grp="Qısa bələdçilər" data-title="Struktur rəhbəri və Viewer üçün qısa bələdçi">
+<header><div class="num">{{#}}</div><h2>Struktur rəhbəri və Viewer üçün qısa bələdçi</h2></header>
+<div class="quick">
+<h3>Struktur rəhbəri</h3>
+<div class="flow"><span>Giriş</span><span>Əsas panel</span><span>Öz strukturu</span><span>Vəzifələr</span><span>Nəticələr</span><span>Hesabatlar</span></div>
+<ol class="steps">
+  <li><b>Daxil olun</b>Yuxarıda “Giriş əhatəsi: …” zolağı hansı strukturu gördüyünüzü göstərir.</li>
+  <li><b>Əsas panel</b>Bütün rəqəmlər yalnız sizin strukturunuza aiddir.</li>
+  <li><b>Vəzifələr / Dərəcələndirmə nəticələri</b>Vəzifənin sətrində <b>Bax</b> → hesablama təfərrüatı.</li>
+  <li><b>Büdcə təhlili</b>Strukturunuzun cari fondu və dərəcə ortası üzrə fond.</li>
+  <li><b>Hesabatlar və ixrac</b>Yüklənən fayllarda da yalnız sizin strukturunuz olur.</li>
+</ol>
+<div class="pair">
+  <figure class="shot"><img loading="lazy" src="{{shots}}/114-sm-sidebar.png" alt="Struktur rəhbərinin menyusu"><figcaption>Struktur rəhbərinin görünüşü</figcaption></figure>
+  <figure class="shot"><img loading="lazy" src="{{shots}}/116-sm-grading.png" alt="Struktur rəhbərinin nəticələri"><figcaption>Nəticələr — yalnız öz strukturu</figcaption></figure>
+</div>
+<p><b>Nə məhduddur:</b></p>
+<ul class="ticks no">
+  <li>Başqa strukturların heç bir məlumatı göstərilmir — nə ekranda, nə ixracda</li>
+  <li>Heç nə dəyişdirilə bilməz: əlavə, redaktə, silmə, qiymətləndirmənin saxlanması, idxal yoxdur</li>
+  <li>Ssenari təhlili (What-If), Məlumatların idxalı, Admin paneli və Audit jurnalı bağlıdır; onların menyu bəndləri göstərilmir</li>
+  <li>Dərəcə hədləri və əmək haqqı diapazonları bütün təşkilat üçün vahiddir (bunlar görünür)</li>
+</ul>
+</div>
+<div class="quick">
+<h3>Viewer (Baxış hüququ)</h3>
+<div class="flow"><span>Giriş</span><span>Əsas panel</span><span>Siyahılar və nəticələr</span><span>What-If (sınaq)</span><span>İxrac</span></div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/111-viewer-positions.png" alt="Viewer üçün vəzifələr"><figcaption>Viewer: “Əməliyyatlar” sütununda yalnız “Bax” var</figcaption></figure>
+<ol class="legend"><li>Əlavə et / Redaktə et / Deaktiv et / Sil düymələri yoxdur — yalnız <b>Bax</b></li></ol>
+<p>Viewer bütün təşkilatı görür, Excel-ə ixrac edə və What-If-də sınaq apara bilir (sınaq heç nə saxlamır), lakin heç bir məlumatı dəyişə bilmir.</p>
+</div>
+</section>
+
+<footer>Dərəcələndirmə və HR Sistemi · İstifadəçi təlimatı · Ekran şəkilləri uydurma demo məlumatlarla, sistemin ayrıca nüsxəsindən çəkilib.<!--general--> Məbləğlər qəsdən bulanıq göstərilir.<!--/general--></footer>
+</div></main>
+<div id="lb" role="dialog" aria-label="Böyüdülmüş şəkil"><img alt=""></div>
+
+<script>
+(function(){
+  var secs=[].slice.call(document.querySelectorAll('section.sec')), list=document.getElementById('tocList'), links=[], lastGrp='';
+  secs.forEach(function(s,i){
+    var g=s.getAttribute('data-grp');
+    if(g!==lastGrp){var d=document.createElement('div');d.className='grp';d.textContent=g;list.appendChild(d);lastGrp=g;}
+    var a=document.createElement('a');a.href='#'+s.id;
+    a.innerHTML='<span class="n">'+(i+1)+'</span><span></span>';a.lastChild.textContent=s.getAttribute('data-title');
+    a._text=(s.getAttribute('data-title')+' '+s.textContent).toLowerCase();a._grp=list.lastChild;
+    list.appendChild(a);links.push(a);
+    var nav=document.createElement('div');nav.className='nav';
+    var p=secs[i-1],n=secs[i+1];
+    nav.innerHTML=(p?'<a href="#'+p.id+'">← '+(i)+'. '+p.getAttribute('data-title')+'</a>':'<span></span>')+(n?'<a href="#'+n.id+'">'+(i+2)+'. '+n.getAttribute('data-title')+' →</a>':'<a href="#sistem">↑ Əvvələ qayıt</a>');
+    s.appendChild(nav);
+  });
+  var none=document.createElement('div');none.className='none';none.textContent='Heç nə tapılmadı';none.hidden=true;list.appendChild(none);
+  // search
+  var q=document.getElementById('q');
+  q.addEventListener('input',function(){
+    var v=q.value.trim().toLowerCase(),any=false;
+    links.forEach(function(a){var ok=!v||a._text.indexOf(v)>=0;a.hidden=!ok;if(ok)any=true;});
+    [].forEach.call(list.querySelectorAll('.grp'),function(g){var e=g.nextElementSibling,show=false;while(e&&e.tagName==='A'){if(!e.hidden)show=true;e=e.nextElementSibling;}g.hidden=!show;});
+    none.hidden=any;
+  });
+  // scroll spy + progress
+  var bar=document.getElementById('bar');
+  function spy(){
+    var y=window.scrollY+110,cur=0;
+    secs.forEach(function(s,i){if(s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(h>0?Math.min(100,window.scrollY/h*100):0)+'%';
+  }
+  window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);spy();
+  // mobile menu
+  document.getElementById('menuBtn').addEventListener('click',function(){document.body.classList.toggle('open');});
+  list.addEventListener('click',function(e){if(e.target.closest('a'))document.body.classList.remove('open');});
+  // lightbox
+  var lb=document.getElementById('lb'),li=lb.querySelector('img');
+  document.addEventListener('click',function(e){
+    var im=e.target.closest('figure.shot img');
+    if(im){li.src=im.src;li.alt=im.alt;lb.classList.add('on');lb.scrollTop=0;return;}
+    if(lb.classList.contains('on'))lb.classList.remove('on');
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){lb.classList.remove('on');document.body.classList.remove('open');}});
+  // open collapsed blocks for printing
+  window.addEventListener('beforeprint',function(){[].forEach.call(document.querySelectorAll('details'),function(d){d.setAttribute('data-was',d.open?'1':'0');d.open=true;});[].forEach.call(document.images,function(i){i.loading='eager';});});
+  window.addEventListener('afterprint',function(){[].forEach.call(document.querySelectorAll('details'),function(d){d.open=d.getAttribute('data-was')==='1';});});
+})();
+</script>
+</body>
+</html>

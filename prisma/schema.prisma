@@ -1,0 +1,2124 @@
+// Nexora HR platform — PostgreSQL schema. Structure is created ONLY by the ordered migrations in
+// prisma/migrations (npm run db:setup); never change a database by hand in pgAdmin.
+//
+// Conventions
+//   • every timestamp is timestamptz (stored in UTC, shown in the company's time zone);
+//   • numbers that take part in grading calculations (weights, coefficients, scores, salaries) are
+//     stored as exact decimal TEXT — the shortest text that round-trips the IEEE double the engine
+//     computed — so stored results stay bit-identical to Excel (numeric(65,30) would cut digits);
+//   • company-owned tables carry companyId with a foreign key to Company (one database per
+//     customer today; the column keeps a later multi-company (SaaS) deployment possible);
+//   • history is never deleted by cascade: master data is deactivated (active / deletedAt),
+//     assignments are ended, audit entries are append-only (database trigger).
+// Database objects that Prisma cannot express (CHECK constraints, partial unique indexes, guard
+// triggers) live in custom SQL migrations and are listed in docs/06-core-platform-implementation-report.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A customer organisation (tenant) with its licence. Licensed accounts are created only by a
+// Platform Owner; a company administrator manages the accounts that were provisioned for it.
+// Company-owned tables carry companyId. A single-company installation has exactly one company (id 1).
+model Company {
+  id              Int       @id @default(autoincrement())
+  code            String?   @unique // business key, e.g. NEXORA
+  name            String
+  legalName       String?
+  defaultLanguage String    @default("az")
+  status          String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  plan            String    @default("ENTERPRISE") // STARTER | BUSINESS | ENTERPRISE (see server/licensing.ts)
+  licensedUsers   Int       @default(0) // seats bought; only ACTIVE users count against it
+  startDate       DateTime? @db.Timestamptz(3)
+  expiryDate      DateTime? @db.Timestamptz(3)
+  notes           String?
+  timezone        String    @default("Asia/Baku") // IANA zone used to show audit and other times
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  users                   User[]
+  roles                   Role[]
+  units                   OrgUnit[]
+  unitTypes               OrganisationalUnitType[]
+  positions               Position[]
+  jobFamilies             JobFamily[]
+  jobCategories           JobCategory[]
+  employees               Employee[]
+  assignments             EmployeeAssignment[]
+  lookupTypes             LookupType[]
+  modelVersions           ModelVersion[]
+  auditLogs               AuditLog[]
+  importJobs              ImportRun[]
+  importMappings          ImportMapping[]
+  modules                 Module[]
+  menuItems               MenuItem[]
+  pages                   Page[]
+  entities                Entity[]
+  entityRecords           EntityRecord[]
+  workflows               Workflow[]
+  permissionGrants        PermissionGrant[]
+  codeScheme              CodeScheme?
+  curations               Curation[]
+  structureDrafts         StructureMapDraft[]
+  pcodeCounters           PositionCodeCounter[]
+  pcodeLedger             PositionCodeLedger[]
+  unitCodeCounters        UnitCodeCounter[]
+  unitCodeLedger          UnitCodeLedger[]
+  curationHeads           CurationHead[]
+  assignmentVersions      AssignmentVersion[]
+  curationAssignments     CurationAssignment[]
+  curationCodeCounter     CurationCodeCounter?
+  competencyCodeCounter   CompetencyCodeCounter?
+  evaluationPeriods       EvaluationPeriod[]
+  periodSnapshots         PeriodSnapshot[]
+  structureVersions       StructureVersion[]
+  unitVersions            UnitVersion[]
+  positionVersions        PositionVersion[]
+  structureLineage        StructureLineage[]
+  positionTransfers       PositionTransfer[]
+  competencyScales        CompetencyScale[]
+  competencyScaleVers     CompetencyScaleVersion[]
+  competencyLevels        CompetencyScaleLevel[]
+  competencies            Competency[]
+  competencyProfiles      PositionCompetencyProfile[]
+  competencyItems         PositionCompetencyItem[]
+  competencyModels        CompetencyModel[]
+  competencyModelVersions CompetencyModelVersion[]
+  competencyPeriods       CompetencyPeriod[]
+  competencyAssessments   CompetencyAssessment[]
+  competencyAssessItems   CompetencyAssessmentItem[]
+  competencyAnswers       CompetencyAnswer[]
+  competencyRaters        CompetencyRaterAssignment[]
+  competencyEvents        CompetencyAssessmentEvent[]
+}
+
+model User {
+  companyId     Int?      @default(1) // null for a Platform Owner, who belongs to no company
+  company       Company?  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  platformOwner Boolean   @default(false) // platform-level account: provisions companies, licences and users
+  employeeId    Int?      @unique // the employee this login belongs to, if any (Employee and User are separate)
+  employee      Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  name          String
+  passwordHash  String
+  role          String    @default("VIEWER") // Role.code
+  locale        String    @default("en") // en | az — the user's language, kept between sessions
+  prefs         String    @default("{}") // UI preferences: sidebar collapsed, open menu sections
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  structureAccess        UserStructureAccess[]
+  auditLogs              AuditLog[]
+  competencyAssessments  CompetencyAssessment[]      @relation("competencyRater")
+  competencyRaterHistory CompetencyRaterAssignment[] @relation("competencyRaterHistory")
+
+  @@index([companyId])
+}
+
+// Which organisational units a user may see. One row per granted unit, so a user can later be
+// given several units. Enforced for roles with the STRUCTURE permission level.
+model UserStructureAccess {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  orgUnitId       Int
+  includeChildren Boolean  @default(true)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orgUnit OrgUnit @relation(fields: [orgUnitId], references: [id])
+
+  @@unique([userId, orgUnitId])
+  @@index([userId])
+  @@index([orgUnitId])
+}
+
+// Logo and colours of the application (single row, id = 1). Not used in any calculation.
+model SystemBranding {
+  id              Int      @id @default(1)
+  logoName        String?
+  logoMime        String?
+  logoData        String? // base64; served by /api/branding/logo
+  logoTone        String   @default("dark") // dark | light: the tone of the main logo itself
+  logoLightName   String? // optional variant for dark backgrounds
+  logoLightMime   String?
+  logoLightData   String?
+  logoDarkName    String? // optional variant for light backgrounds
+  logoDarkMime    String?
+  logoDarkData    String?
+  primaryColor    String
+  secondaryColor  String
+  accentColor     String
+  backgroundColor String
+  sidebarColor    String
+  headerColor     String
+  buttonColor     String
+  updatedBy       String?
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// A role grants one of three permission levels (ADMIN, HR, VIEWER). The three system roles
+// cannot be deleted; custom roles can be added with their own names.
+model Role {
+  companyId   Int      @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  nameAz      String
+  nameEn      String
+  description String?
+  permission  String // ADMIN | HR | VIEWER | STRUCTURE
+  system      Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model OrgUnit {
+  companyId         Int                     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company           Company                 @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id                Int                     @id @default(autoincrement())
+  name              String
+  type              String // Rəhbərlik | Departament | Şöbə | Bölmə ...
+  level             Int // 1..3
+  active            Boolean                 @default(true) // inactive units are not offered for new positions
+  parentId          Int?
+  parent            OrgUnit?                @relation("tree", fields: [parentId], references: [id], onDelete: Restrict) // no orphan units
+  children          OrgUnit[]               @relation("tree")
+  // core master-data fields (the grading rule keeps reading `type`, which equals unitType.code)
+  code              String? // business key per company, e.g. OU0013
+  nameAz            String?
+  nameEn            String?
+  unitTypeId        Int?
+  unitType          OrganisationalUnitType? @relation(fields: [unitTypeId], references: [id], onDelete: Restrict)
+  managerPositionId Int?
+  managerPosition   Position?               @relation("unitManager", fields: [managerPositionId], references: [id], onDelete: SetNull)
+  validFrom         DateTime?               @db.Timestamptz(3)
+  validTo           DateTime?               @db.Timestamptz(3)
+  deletedAt         DateTime?               @db.Timestamptz(3)
+  deletedBy         String?
+  updatedAt         DateTime                @default(now()) @updatedAt @db.Timestamptz(3)
+  homePositions     Position[]              @relation("homeUnit")
+  assignments       EmployeeAssignment[]
+
+  positions1 Position[]            @relation("unit1")
+  positions2 Position[]            @relation("unit2")
+  positions3 Position[]            @relation("unit3")
+  access     UserStructureAccess[]
+
+  // coding of the structure (B4.4 foundation, docs/09 §2.4/§6.0): the coding level of the unit in the
+  // company's scheme (not its depth `level`, not its grading type) and its two-digit code. Both NULL =
+  // not mapped yet. Rules in the database: code 01–99 (never 00), unique per company + parent + level,
+  // a level below the parent's (levels may be skipped). The PCODE is not produced from them yet.
+  segmentId           Int?
+  segment             CodeSegment?            @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  segmentCode         String?
+  curation            Curation?
+  draftDecisions      StructureMapDraftUnit[]
+  pcodesIssued        PositionCodeLedger[]
+  unitCodesIssued     UnitCodeLedger[]
+  curationAssignments CurationAssignment[]
+  unitVersions        UnitVersion[]
+  lineageFrom         StructureLineage[]
+  frozenAssignments   AssignmentVersion[]
+
+  @@unique([companyId, code])
+  @@index([segmentId])
+  @@index([parentId])
+  @@index([companyId, active])
+  @@index([unitTypeId])
+  @@map("OrganisationalUnit")
+}
+
+model Position {
+  companyId         Int                         @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company           Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id                Int                         @id @default(autoincrement())
+  pcode             String // PositionCode: unique per company; new positions get it automatically (PositionCodeLedger)
+  externalRef       String? // stable key of the position in an outside source (an import file), unique per company; never the PCODE
+  rowNo             Int?
+  title             String // NameAZ (the grading reports read it)
+  titleEn           String? // NameEN
+  titleDetail       String                      @default("")
+  categoryL1        String                      @default("")
+  categoryL2        String                      @default("")
+  positionCategory  String                      @default("")
+  jobFamilyGroup    String                      @default("")
+  jobFamily         String                      @default("")
+  unit1Id           Int?
+  unit2Id           Int?
+  unit3Id           Int?
+  unit1             OrgUnit?                    @relation("unit1", fields: [unit1Id], references: [id], onDelete: Restrict)
+  unit2             OrgUnit?                    @relation("unit2", fields: [unit2Id], references: [id], onDelete: Restrict)
+  unit3             OrgUnit?                    @relation("unit3", fields: [unit3Id], references: [id], onDelete: Restrict)
+  headcount         Int                         @default(0)
+  currentBudget     String                      @default("0") // exact decimal text, see note at the top
+  marketMin         String?
+  marketMax         String?
+  active            Boolean                     @default(true)
+  createdAt         DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                    @updatedAt @db.Timestamptz(3)
+  // core master-data fields; unit1..unit3 above stay as the grading inputs
+  orgUnitId         Int? // the unit the position belongs to (deepest of unit1..unit3)
+  orgUnit           OrgUnit?                    @relation("homeUnit", fields: [orgUnitId], references: [id], onDelete: Restrict)
+  reportsToId       Int?
+  reportsTo         Position?                   @relation("reportsTo", fields: [reportsToId], references: [id], onDelete: SetNull)
+  reports           Position[]                  @relation("reportsTo")
+  approvedHeadcount Int?
+  validFrom         DateTime?                   @db.Timestamptz(3)
+  validTo           DateTime?                   @db.Timestamptz(3)
+  deletedAt         DateTime?                   @db.Timestamptz(3)
+  deletedBy         String?
+  managedUnits      OrgUnit[]                   @relation("unitManager")
+  curations         Curation[]                  @relation("curator")
+  draftCurations    StructureMapDraftCuration[] @relation("draftCurator")
+  snapshotRows      PeriodSnapshotRow[]
+  positionVersions  PositionVersion[]
+  lineageFrom       StructureLineage[]
+  frozenAssignments AssignmentVersion[]
+
+  pcodesIssued   PositionCodeLedger[]
+  assignments    EmployeeAssignment[]
+  // master-data references of the scored texts jobFamily / positionCategory (kept in step by src/core)
+  jobFamilyId    Int?
+  jobFamilyRef   JobFamily?           @relation(fields: [jobFamilyId], references: [id], onDelete: Restrict)
+  jobCategoryId  Int?
+  jobCategoryRef JobCategory?         @relation(fields: [jobCategoryId], references: [id], onDelete: Restrict)
+
+  assessments           Assessment[]
+  competencyProfiles    PositionCompetencyProfile[]
+  competencyAssessments CompetencyAssessment[]
+
+  @@unique([companyId, pcode])
+  @@unique([companyId, externalRef])
+  @@index([orgUnitId])
+  @@index([companyId, active])
+  @@index([reportsToId])
+  @@index([jobFamilyId])
+  @@index([jobCategoryId])
+}
+
+/**
+ * Job family master (B4.2). gradingKey is the fixed key the grading model's options match (the engine
+ * compares it case-folded); Position.jobFamily is a copy of it. nameAz / nameEn are display names only
+ * and may be renamed without touching any result. code is the business code (JF…).
+ */
+model JobFamily {
+  id               Int               @id @default(autoincrement())
+  companyId        Int               @default(1)
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code             String
+  gradingKey       String // fixed once created; set from nameAz for the entries that existed before B4.2
+  nameAz           String
+  nameEn           String?
+  descriptionAz    String? // display only (B4.1)
+  descriptionEn    String?
+  sortOrder        Int               @default(1) // order of the lists and dropdowns, then id
+  groupName        String            @default("") // job family group
+  active           Boolean           @default(true)
+  deletedAt        DateTime?         @db.Timestamptz(3)
+  deletedBy        String?
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+  positions        Position[]
+  positionVersions PositionVersion[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, nameAz])
+  @@unique([companyId, gradingKey])
+}
+
+/**
+ * Job (position) category master (B4.2): gradingKey as for JobFamily; Position.positionCategory is a copy of it.
+ */
+model JobCategory {
+  id               Int               @id @default(autoincrement())
+  companyId        Int               @default(1)
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code             String
+  gradingKey       String // fixed once created; set from nameAz for the entries that existed before B4.2
+  nameAz           String
+  nameEn           String?
+  descriptionAz    String? // display only (B4.1)
+  descriptionEn    String?
+  sortOrder        Int               @default(1) // order of the lists and dropdowns, then id
+  active           Boolean           @default(true)
+  deletedAt        DateTime?         @db.Timestamptz(3)
+  deletedBy        String?
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+  positions        Position[]
+  positionVersions PositionVersion[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, nameAz])
+  @@unique([companyId, gradingKey])
+}
+
+model ModelVersion {
+  companyId     Int       @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id            Int       @id @default(autoincrement())
+  name          String
+  versionNo     Int
+  status        String    @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  effectiveFrom DateTime? @db.Timestamptz(3)
+  effectiveTo   DateTime? @db.Timestamptz(3)
+  gradeMethod   String    @default("FORMULA") // FORMULA | FIXED
+  salaryMethod  String    @default("FORMULA") // FORMULA | MANUAL
+  notes         String?
+  clonedFromId  Int?
+  createdBy     String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  activatedAt   DateTime? @db.Timestamptz(3)
+
+  factors         Factor[]
+  parameters      Parameter[]
+  formulas        Formula[]
+  gradeBoundaries GradeBoundary[]
+  salaryRanges    SalaryRange[]
+  gradeLabels     GradeLabel[]
+  assessments     Assessment[]
+  periods         EvaluationPeriod[]
+
+  @@index([companyId, status])
+}
+
+// Display names of grades (optional); not used in any calculation.
+model GradeLabel {
+  id             Int    @id @default(autoincrement())
+  modelVersionId Int
+  grade          Int
+  nameAz         String @default("")
+  nameEn         String @default("")
+
+  modelVersion ModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([modelVersionId, grade])
+}
+
+// The factor tree and its leaves (indicators).
+model Factor {
+  id             Int     @id @default(autoincrement())
+  modelVersionId Int
+  code           String
+  name           String // canonical name, frozen once the version is active (it is part of stored breakdowns)
+  nameAz         String? // display names; editable in any version, never used in calculations
+  nameEn         String?
+  parentCode     String?
+  kind           String // GROUP | INDICATOR
+  weight         String
+  calcOrder      Int     @default(1)
+  sortOrder      Int     @default(1)
+  active         Boolean @default(true)
+  sourceType     String? // ANSWER | ATTRIBUTE | FORMULA
+  attributeKey   String?
+  formula        String?
+  description    String?
+
+  modelVersion ModelVersion   @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+  options      FactorOption[]
+
+  @@unique([modelVersionId, code])
+}
+
+model FactorOption {
+  id          Int     @id @default(autoincrement())
+  factorId    Int
+  label       String // canonical label: stored answers match on it
+  labelAz     String? // display labels only
+  labelEn     String?
+  coefficient String
+  groupCode   String?
+  description String?
+  sortOrder   Int     @default(1)
+  active      Boolean @default(true)
+
+  factor Factor @relation(fields: [factorId], references: [id], onDelete: Cascade)
+
+  @@index([factorId])
+}
+
+model Parameter {
+  id             Int     @id @default(autoincrement())
+  modelVersionId Int
+  code           String
+  name           String
+  nameAz         String?
+  nameEn         String?
+  value          String
+  type           String  @default("number") // number | percent | integer | text
+  usedBy         String?
+  description    String?
+  active         Boolean @default(true)
+
+  modelVersion ModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([modelVersionId, code])
+}
+
+model Formula {
+  id             Int     @id @default(autoincrement())
+  modelVersionId Int
+  code           String
+  name           String
+  nameAz         String?
+  nameEn         String?
+  expression     String
+  description    String?
+  sortOrder      Int     @default(1)
+
+  modelVersion ModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([modelVersionId, code])
+}
+
+model GradeBoundary {
+  id             Int    @id @default(autoincrement())
+  modelVersionId Int
+  grade          Int
+  minScore       String
+
+  modelVersion ModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([modelVersionId, grade])
+}
+
+model SalaryRange {
+  id             Int    @id @default(autoincrement())
+  modelVersionId Int
+  grade          Int
+  min            String
+  mid            String
+  max            String
+
+  modelVersion ModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([modelVersionId, grade])
+}
+
+model Assessment {
+  id             Int      @id @default(autoincrement())
+  positionId     Int
+  modelVersionId Int // = the version of its period
+  periodId       Int
+  status         String   @default("COMPLETED") // DRAFT (copied, not confirmed) | COMPLETED
+  copiedFromId   Int? // the assessment of an earlier period its answers were copied from
+  note           String?
+  createdBy      String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  position     Position            @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  modelVersion ModelVersion        @relation(fields: [modelVersionId], references: [id])
+  period       EvaluationPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  copiedFrom   Assessment?         @relation("copiedFrom", fields: [copiedFromId], references: [id], onDelete: Restrict)
+  copies       Assessment[]        @relation("copiedFrom")
+  inputs       AssessmentInput[]
+  result       AssessmentResult?
+  snapshotRows PeriodSnapshotRow[]
+
+  reviewReason   String? // set by a structure activation when the inputs of the position moved; cleared by a recalculation
+  reviewMarkedAt DateTime? @db.Timestamptz(3)
+
+  // one assessment of a position per period (B5/B9); a version may serve several periods
+  @@unique([periodId, positionId])
+  @@index([modelVersionId])
+  @@index([periodId, status])
+}
+
+model AssessmentInput {
+  id           Int     @id @default(autoincrement())
+  assessmentId Int
+  factorCode   String
+  value        String?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, factorCode])
+}
+
+model AssessmentResult {
+  id           Int      @id @default(autoincrement())
+  assessmentId Int      @unique
+  totalScore   String
+  totalPct     String
+  grade        Int?
+  salaryMin    String?
+  salaryMid    String?
+  salaryMax    String?
+  maxScore     String // population maximum the grade thresholds were based on
+  breakdown    String // JSON: full calculation tree
+  warnings     String   @default("[]") // JSON array
+  calculatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+/**
+ * Central audit trail. Append-only: a database trigger refuses UPDATE / DELETE / TRUNCATE.
+ * No cascade from users, employees or business records — the history outlives them. entityId and
+ * orgUnitId are plain columns (the record may be deleted later); userId / employeeId are restricted
+ * foreign keys (such rows are never deleted while audit refers to them).
+ */
+model AuditLog {
+  id               Int       @id @default(autoincrement())
+  companyId        Int? // null for platform-level actions without a company (e.g. a Platform Owner login)
+  company          Company?  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  userId           Int?
+  user             User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  userName         String
+  employeeId       Int? // the employee the action is about, where there is one
+  employee         Employee? @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  moduleCode       String? // core | grading | import | admin | platform | auth | …
+  action           String // CREATE | UPDATE | DELETE | ACTIVATE | DEACTIVATE | IMPORT | EXPORT | LOGIN | MODEL_ACTIVATE …
+  entity           String    @map("entityType")
+  entityLabel      String    @default("") // business key shown to people (Pcode, employee no., e-mail …)
+  entityId         String?
+  field            String?   @map("fieldName")
+  oldValue         String? // readable text of the old value
+  newValue         String?
+  oldValueJson     Json? // structured before / after (record snapshots, field values)
+  newValueJson     Json?
+  description      String?
+  orgUnitId        Int? // structure the record belongs to, for filtering
+  modelVersionId   Int? // grading model version (no FK: draft versions may be deleted, the name is kept)
+  modelVersionName String?
+  ipAddress        String?
+  userAgent        String?
+
+  @@index([companyId, createdAt])
+  @@index([createdAt])
+  @@index([userId])
+  @@index([employeeId])
+  @@index([entity, entityId])
+  @@index([action])
+  @@index([moduleCode])
+  @@index([orgUnitId])
+}
+
+// One row per Excel import: the staged rows wait here between upload and confirmation and are
+// removed afterwards; the counts and the validation report stay as the import history.
+model ImportRun {
+  companyId         Int                @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company           Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id                Int                @id @default(autoincrement())
+  type              String // units | positions | headcount | assessments | employees | assignments | lookups | jobFamilies | jobCategories
+  fileName          String
+  status            String             @default("PREVIEW") // PREVIEW | COMPLETED | FAILED | CANCELLED
+  mode              String             @default("SKIP") // SKIP | UPDATE | UPDATE_ONLY | CREATE_ONLY
+  allowScored       Boolean            @default(false) // scored fields of evaluated positions may change
+  atomic            Boolean            @default(false) // all-or-nothing: nothing is saved when a row has an error
+  headers           String             @default("[]") // JSON: column titles found in the file
+  mapping           String             @default("{}") // JSON: system field -> column index
+  staged            String? // JSON: cell texts; cleared when the import is confirmed or cancelled
+  report            String             @default("[]") // JSON: row, field, value, reason, level
+  result            String? // JSON: what the import produced, e.g. the PCODEs actually issued per row
+  rowsRead          Int                @default(0)
+  rowsCreated       Int                @default(0)
+  rowsUpdated       Int                @default(0)
+  rowsSkipped       Int                @default(0)
+  rowsFailed        Int                @default(0)
+  modelVersionId    Int?
+  userId            Int?
+  userName          String
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  finishedAt        DateTime?          @db.Timestamptz(3)
+  rowErrors         ImportRowError[]
+  positionTransfers PositionTransfer[]
+
+  @@index([createdAt])
+  @@index([companyId, type])
+  @@map("ImportJob")
+}
+
+// ───────────────────────────── Core HR master data (docs/07-core-master-data.md)
+
+/**
+ * Kinds of organisational units. `code` is the exact text the grading hierarchy rule reads (OrgUnit.type).
+ */
+model OrganisationalUnitType {
+  id            Int           @id @default(autoincrement())
+  companyId     Int           @default(1)
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code          String
+  nameAz        String
+  nameEn        String
+  descriptionAz String? // display only (B4.1)
+  descriptionEn String?
+  sortOrder     Int           @default(1)
+  active        Boolean       @default(true)
+  units         OrgUnit[]
+  unitVersions  UnitVersion[]
+
+  @@unique([companyId, code])
+}
+
+/**
+ * The structure coding scheme of a company (B4.4 foundation): its levels (CodeSegment) and the width of
+ * the position sequence. enabled = false: no PCODE is produced from it yet.
+ */
+model CodeScheme {
+  id            Int           @id @default(autoincrement())
+  companyId     Int           @unique
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  enabled       Boolean       @default(false)
+  sequenceWidth Int           @default(3)
+  segments      CodeSegment[]
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+/**
+ * A coding level of a scheme, e.g. 1 KK Kurasiya … 5 AA Sahə. position orders the levels top-down.
+ */
+model CodeSegment {
+  id               Int                     @id @default(autoincrement())
+  schemeId         Int
+  scheme           CodeScheme              @relation(fields: [schemeId], references: [id], onDelete: Restrict)
+  position         Int
+  code             String
+  nameAz           String
+  nameEn           String
+  width            Int                     @default(2)
+  active           Boolean                 @default(true)
+  units            OrgUnit[]
+  unitVersions     UnitVersion[]
+  draftDecisions   StructureMapDraftUnit[]
+  unitCodeCounters UnitCodeCounter[]
+  unitCodeLedger   UnitCodeLedger[]
+
+  @@unique([schemeId, position])
+  @@unique([schemeId, code])
+}
+
+/**
+ * A curation (B4.4 foundation): the data that only a curation has, for a unit of the first coding level
+ * (1:1 with OrgUnit, which stays the one structure source and carries name, code and active flag).
+ * The curator is a position; who holds it comes from its assignments, so no person is stored here.
+ */
+model Curation {
+  id             Int       @id @default(autoincrement())
+  companyId      Int
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  orgUnitId      Int       @unique
+  orgUnit        OrgUnit   @relation(fields: [orgUnitId], references: [id], onDelete: Restrict)
+  headPositionId Int?
+  headPosition   Position? @relation("curator", fields: [headPositionId], references: [id], onDelete: Restrict)
+  validFrom      DateTime? @db.Timestamptz(3)
+  validTo        DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([headPositionId])
+}
+
+/**
+ * A DRAFT of the structure coding map (B4.4): the administrator's decisions per unit and the planned
+ * curations, kept apart from the active tree — nothing here changes OrgUnit, positions or grading.
+ * baseHash is the fingerprint of the structure the draft was made on: a draft whose structure changed
+ * since is stale and cannot be applied. One OPEN draft per company (checked under a lock).
+ */
+model StructureMapDraft {
+  id        Int                         @id @default(autoincrement())
+  companyId Int
+  company   Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  status    String                      @default("OPEN") // OPEN | DISCARDED (APPLIED once applying exists)
+  baseHash  String
+  createdBy String
+  createdAt DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedBy String?
+  updatedAt DateTime                    @updatedAt @db.Timestamptz(3)
+  units     StructureMapDraftUnit[]
+  curations StructureMapDraftCuration[]
+
+  @@index([companyId, status])
+}
+
+/**
+ * A decision for one unit in a draft: on a coding level, or explicitly not coded; optionally below a planned curation.
+ */
+model StructureMapDraftUnit {
+  id         Int                        @id @default(autoincrement())
+  draftId    Int
+  draft      StructureMapDraft          @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  orgUnitId  Int
+  orgUnit    OrgUnit                    @relation(fields: [orgUnitId], references: [id], onDelete: Cascade) // a draft decision never blocks the active structure
+  decision   String // LEVEL | EXCLUDED
+  segmentId  Int?
+  segment    CodeSegment?               @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  curationId Int?
+  curation   StructureMapDraftCuration? @relation(fields: [curationId], references: [id], onDelete: Restrict)
+  updatedBy  String
+  updatedAt  DateTime                   @updatedAt @db.Timestamptz(3)
+
+  @@unique([draftId, orgUnitId])
+}
+
+/**
+ * A curation planned in a draft (it becomes an OrgUnit + Curation only when a draft is applied).
+ */
+model StructureMapDraftCuration {
+  id             Int                     @id @default(autoincrement())
+  draftId        Int
+  draft          StructureMapDraft       @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  nameAz         String
+  nameEn         String?
+  headPositionId Int?
+  headPosition   Position?               @relation("draftCurator", fields: [headPositionId], references: [id], onDelete: SetNull)
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                @updatedAt @db.Timestamptz(3)
+  units          StructureMapDraftUnit[]
+}
+
+/**
+ * A configurable list of reference values (dropdowns). companyId null = shared system list.
+ */
+model LookupType {
+  id           Int           @id @default(autoincrement())
+  companyId    Int?
+  company      Company?      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code         String
+  nameAz       String
+  nameEn       String
+  isSystem     Boolean       @default(false) // cannot be removed; its code is used by the application
+  active       Boolean       @default(true)
+  parentTypeId Int? // values may have a parent value of this type (e.g. city → country)
+  parentType   LookupType?   @relation("lookupParent", fields: [parentTypeId], references: [id], onDelete: Restrict)
+  childTypes   LookupType[]  @relation("lookupParent")
+  values       LookupValue[]
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([companyId, code])
+}
+
+model LookupValue {
+  id            Int           @id @default(autoincrement())
+  typeId        Int
+  type          LookupType    @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  code          String
+  labelAz       String
+  labelEn       String
+  sortOrder     Int           @default(1)
+  active        Boolean       @default(true) // inactive: not offered any more, still shown on old records
+  isSystem      Boolean       @default(false) // the application relies on this value
+  parentValueId Int?
+  parentValue   LookupValue?  @relation("lookupValueParent", fields: [parentValueId], references: [id], onDelete: Restrict)
+  childValues   LookupValue[] @relation("lookupValueParent")
+  metadataJson  String?
+  descriptionAz String? // display only (B4.1)
+  descriptionEn String?
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  employeesByGender            Employee[]           @relation("employeeGender")
+  employeesByStatus            Employee[]           @relation("employeeStatus")
+  employeesByTerminationReason Employee[]           @relation("employeeTerminationReason")
+  assignmentsByType            EmployeeAssignment[] @relation("assignmentType")
+  competencies                 Competency[]         @relation("competencyCategory")
+
+  @@unique([typeId, code])
+  @@index([parentValueId])
+}
+
+/**
+ * A person working for the company. Not a login: see User.employeeId.
+ */
+model Employee {
+  id                    Int                    @id @default(autoincrement())
+  companyId             Int                    @default(1)
+  company               Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employeeNo            String
+  firstName             String
+  lastName              String
+  middleName            String?
+  fullName              String
+  birthDate             DateTime?              @db.Timestamptz(3)
+  genderId              Int?
+  gender                LookupValue?           @relation("employeeGender", fields: [genderId], references: [id], onDelete: Restrict)
+  email                 String?
+  phone                 String?
+  statusId              Int?
+  status                LookupValue?           @relation("employeeStatus", fields: [statusId], references: [id], onDelete: Restrict)
+  hireDate              DateTime?              @db.Timestamptz(3)
+  terminationDate       DateTime?              @db.Timestamptz(3)
+  terminationReasonId   Int?
+  terminationReason     LookupValue?           @relation("employeeTerminationReason", fields: [terminationReasonId], references: [id], onDelete: Restrict)
+  active                Boolean                @default(true)
+  deletedAt             DateTime?              @db.Timestamptz(3)
+  deletedBy             String?
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @db.Timestamptz(3)
+  assignments           EmployeeAssignment[]
+  curationHeads         CurationHead[]
+  frozenAssignments     AssignmentVersion[]
+  user                  User?
+  auditLogs             AuditLog[]
+  positionTransfers     PositionTransfer[]
+  competencyAssessments CompetencyAssessment[]
+
+  @@unique([companyId, employeeNo])
+  @@index([companyId, lastName])
+  @@index([companyId, active])
+}
+
+/**
+ * Employment history: which position (and unit) an employee held, and when. Never deleted.
+ */
+model EmployeeAssignment {
+  id                    Int                    @id @default(autoincrement())
+  companyId             Int                    @default(1)
+  company               Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employeeId            Int
+  employee              Employee               @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  positionId            Int
+  position              Position               @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  orgUnitId             Int
+  orgUnit               OrgUnit                @relation(fields: [orgUnitId], references: [id], onDelete: Restrict)
+  employmentTypeId      Int?
+  employmentType        LookupValue?           @relation("assignmentType", fields: [employmentTypeId], references: [id], onDelete: Restrict)
+  startDate             DateTime               @db.Timestamptz(3)
+  endDate               DateTime?              @db.Timestamptz(3)
+  isPrimary             Boolean                @default(true)
+  status                String                 @default("ACTIVE") // ACTIVE | ENDED
+  createdBy             String?
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime               @updatedAt @db.Timestamptz(3)
+  plannedTransfers      PositionTransfer[]     @relation("transferFrom")
+  appliedTransfer       PositionTransfer?      @relation("transferApplied")
+  transferId            Int?                   @unique // the applied transfer that made this assignment (step E), once
+  transfer              PositionTransfer?      @relation("assignmentTransfer", fields: [transferId], references: [id], onDelete: Restrict)
+  frozen                AssignmentVersion[]
+  competencyAssessments CompetencyAssessment[]
+
+  @@index([employeeId, status])
+  @@index([positionId])
+  @@index([orgUnitId])
+  @@index([companyId])
+}
+
+/**
+ * One validation problem of an import row.
+ */
+model ImportRowError {
+  id           Int       @id @default(autoincrement())
+  importRunId  Int
+  importRun    ImportRun @relation(fields: [importRunId], references: [id], onDelete: Cascade)
+  rowNumber    Int
+  fieldName    String
+  sourceValue  String    @default("")
+  errorCode    String
+  errorMessage String
+  level        String    @default("error") // error | warning
+
+  @@index([importRunId])
+}
+
+/**
+ * Column mapping remembered per company and import type.
+ */
+model ImportMapping {
+  id          Int      @id @default(autoincrement())
+  companyId   Int      @default(1)
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  importType  String
+  mappingJson String
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([companyId, importType])
+}
+
+model SystemSetting {
+  key   String @id
+  value String
+}
+
+// ================================================================================================
+// PLATFORM CORE — modules, dynamic menu, pages, configurable entities, workflows, permissions.
+// Deliberately separate from the grading tables above: nothing here is read by the grading engine.
+// ================================================================================================
+
+model Module {
+  companyId   Int     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company     Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  nameAz      String
+  nameEn      String
+  icon        String  @default("box")
+  description String?
+  sortOrder   Int     @default(1)
+  active      Boolean @default(true)
+  system      Boolean @default(false)
+
+  menuItems MenuItem[]
+  pages     Page[]
+  entities  Entity[]
+}
+
+model MenuItem {
+  companyId Int     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id        Int     @id @default(autoincrement())
+  parentId  Int?
+  type      String  @default("LINK") // SECTION | LINK
+  titleAz   String
+  titleEn   String
+  icon      String  @default("dot")
+  route     String?
+  sortOrder Int     @default(1)
+  active    Boolean @default(true)
+  visible   Boolean @default(true)
+  pageId    Int?
+  moduleId  Int?
+  roles     String  @default("[]") // optional extra restriction: role codes
+  system    Boolean @default(false)
+
+  parent   MenuItem?  @relation("menuTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children MenuItem[] @relation("menuTree")
+  page     Page?      @relation(fields: [pageId], references: [id])
+  module   Module?    @relation(fields: [moduleId], references: [id])
+
+  @@index([parentId])
+}
+
+model Page {
+  companyId   Int       @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique // route under /p/
+  titleAz     String
+  titleEn     String
+  moduleId    Int?
+  status      String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  config      String    @default("{\"rows\":[]}") // what users see (last published)
+  draftConfig String    @default("{\"rows\":[]}") // what the builder edits
+  accessMode  String    @default("PERMISSION") // AUTH | ROLES | USERS | PERMISSION
+  accessRoles String    @default("[]")
+  accessUsers String    @default("[]")
+  updatedBy   String?
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  module    Module?    @relation(fields: [moduleId], references: [id])
+  menuItems MenuItem[]
+}
+
+model Entity {
+  companyId  Int     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company    Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id         Int     @id @default(autoincrement())
+  code       String  @unique
+  nameAz     String
+  nameEn     String
+  moduleId   Int?
+  workflowId Int?
+  scopeField String? // field that ties a record to an organisational unit (structure scope)
+  titleField String? // field shown when a record is referenced from a lookup
+  active     Boolean @default(true)
+  system     Boolean @default(false)
+
+  module   Module?        @relation(fields: [moduleId], references: [id])
+  workflow Workflow?      @relation(fields: [workflowId], references: [id])
+  fields   EntityField[]
+  records  EntityRecord[]
+}
+
+model EntityField {
+  id           Int     @id @default(autoincrement())
+  entityId     Int
+  code         String
+  labelAz      String
+  labelEn      String
+  type         String // text | textarea | number | date | select | multiselect | boolean | lookup | formula | attachment
+  required     Boolean @default(false)
+  defaultValue String?
+  options      String  @default("[]") // [{value,labelAz,labelEn}]
+  source       String? // lookup: positions | orgUnits | users | roles | grades | entity:<code>
+  multiple     Boolean @default(false)
+  formula      String?
+  min          String?
+  max          String?
+  maxLength    Int?
+  sortOrder    Int     @default(1)
+  visible      Boolean @default(true)
+  editable     Boolean @default(true)
+  visibleIf    String?
+  active       Boolean @default(true)
+
+  entity Entity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+
+  @@unique([entityId, code])
+}
+
+model EntityRecord {
+  companyId Int      @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id        Int      @id @default(autoincrement())
+  entityId  Int
+  data      String // JSON {fieldCode: value}
+  status    String?
+  orgUnitId Int?
+  createdBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  entity      Entity       @relation(fields: [entityId], references: [id])
+  attachments Attachment[]
+
+  @@index([entityId])
+}
+
+model Attachment {
+  id        Int    @id @default(autoincrement())
+  recordId  Int
+  fieldCode String
+  name      String
+  mime      String
+  size      Int
+  data      String // base64
+
+  record EntityRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId])
+}
+
+model Workflow {
+  companyId Int     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id        Int     @id @default(autoincrement())
+  code      String  @unique
+  nameAz    String
+  nameEn    String
+
+  statuses    WorkflowStatus[]
+  transitions WorkflowTransition[]
+  entities    Entity[]
+}
+
+model WorkflowStatus {
+  id         Int     @id @default(autoincrement())
+  workflowId Int
+  code       String
+  nameAz     String
+  nameEn     String
+  sortOrder  Int     @default(1)
+  isInitial  Boolean @default(false)
+  readOnly   Boolean @default(false) // records in this status cannot be edited
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, code])
+}
+
+model WorkflowTransition {
+  id              Int     @id @default(autoincrement())
+  workflowId      Int
+  fromCode        String
+  toCode          String
+  roles           String  @default("[]") // role codes allowed; empty = any role with the permission below
+  permission      String  @default("EDIT") // EDIT | APPROVE
+  commentRequired Boolean @default(false)
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+// One row per (who, what, action). Role rows are the defaults; user rows override them and may deny.
+model PermissionGrant {
+  companyId   Int     @default(1) // owning company (tenant); 1 = the company of a single-company installation
+  company     Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  id          Int     @id @default(autoincrement())
+  subjectType String // ROLE | USER
+  subjectKey  String // role code or user id
+  resource    String // module:<code> | page:<slug> | entity:<code>
+  action      String // VIEW | CREATE | EDIT | DELETE | EXPORT | APPROVE
+  allow       Boolean @default(true)
+
+  @@unique([subjectType, subjectKey, resource, action])
+  @@index([subjectType, subjectKey])
+}
+
+/**
+ * Automatic PCODE (roadmap B4.5): one counter per company and full structure prefix KK DD SS BB AA.
+ * lastSeq is the last position number issued in that prefix; it only grows, so a number is never issued
+ * twice — also after the position is deactivated or deleted. Raised with a row lock inside the saving
+ * transaction, so a rolled-back save gives its number back and parallel saves wait for each other.
+ */
+model PositionCodeCounter {
+  id        Int      @id @default(autoincrement())
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  prefix    String
+  lastSeq   Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([companyId, prefix])
+}
+
+/**
+ * Every automatic PCODE ever issued, with the unit and prefix it was issued for (history for periods and
+ * archives). Rows are never deleted; the code stays taken when the position goes. retiredAt is for a later
+ * move of the position (a new code; the old one stays here).
+ */
+model PositionCodeLedger {
+  id                 Int               @id @default(autoincrement())
+  companyId          Int
+  company            Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code               String
+  prefix             String
+  seq                Int
+  positionId         Int?
+  position           Position?         @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  orgUnitId          Int?
+  orgUnit            OrgUnit?          @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+  unitCode           String? // the unit's business code (OUxxxx) at issue time
+  source             String // FORM | IMPORT | RECODE | DRAFT (issued to a row of a structure draft; positionId stays empty)
+  importRunId        Int?
+  issuedBy           String
+  issuedAt           DateTime          @default(now()) @db.Timestamptz(3)
+  retiredAt          DateTime?         @db.Timestamptz(3)
+  retireReason       String? // RECODE | REISSUED | REMOVED | DISCARDED
+  structureVersionId Int?
+  structureVersion   StructureVersion? @relation("draftPositionCodes", fields: [structureVersionId], references: [id], onDelete: Restrict)
+  positionVersionId  Int?
+  positionVersion    PositionVersion?  @relation("draftPositionCode", fields: [positionVersionId], references: [id], onDelete: SetNull)
+
+  versions PositionVersion[]
+
+  @@unique([companyId, code])
+  @@index([positionId])
+  @@index([structureVersionId])
+  @@index([positionVersionId])
+}
+
+/**
+ * Two-digit structure codes (roadmap B4.4, applying the map): one counter per company, parent unit
+ * (0 = top) and coding level. lastCode only grows, so a code is never issued twice below one parent on one
+ * level — also after the unit is deleted. Raised under a row lock in the applying transaction.
+ */
+model UnitCodeCounter {
+  id        Int         @id @default(autoincrement())
+  companyId Int
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  parentKey Int // parent unit id; 0 = a top unit
+  segmentId Int
+  segment   CodeSegment @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  lastCode  Int         @default(0)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@unique([companyId, parentKey, segmentId])
+}
+
+/**
+ * Every two-digit structure code ever issued (the reservation history); rows are never deleted.
+ */
+model UnitCodeLedger {
+  id                 Int               @id @default(autoincrement())
+  companyId          Int
+  company            Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  parentKey          Int
+  segmentId          Int
+  segment            CodeSegment       @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  code               String
+  orgUnitId          Int?
+  orgUnit            OrgUnit?          @relation(fields: [orgUnitId], references: [id], onDelete: SetNull)
+  unitCode           String? // the unit's business code (OUxxxx) at issue time
+  draftId            Int? // the draft whose branch was applied
+  issuedBy           String
+  issuedAt           DateTime          @default(now()) @db.Timestamptz(3)
+  structureVersionId Int? // a code of a structure draft (parentKey < 0: the parent is new in that draft, -(its row id))
+  structureVersion   StructureVersion? @relation("draftUnitCodes", fields: [structureVersionId], references: [id], onDelete: Restrict)
+  unitVersionId      Int?
+  unitVersion        UnitVersion?      @relation(fields: [unitVersionId], references: [id], onDelete: SetNull)
+
+  @@unique([companyId, parentKey, segmentId, code])
+  @@index([orgUnitId])
+  @@index([structureVersionId])
+}
+
+/**
+ * A curation head (roadmap B4.4, decision of 2026-10-27): a PERSON (an employee of the company), e.g. a
+ * deputy director general. Name and personal data stay on Employee. The two-digit KK code is the
+ * person's own, unique in the company and never changes; it is never given to another person, also
+ * after the head is deactivated (rows are never deleted). One active head record per person.
+ */
+model CurationHead {
+  id            Int                  @id @default(autoincrement())
+  companyId     Int
+  company       Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  employeeId    Int
+  employee      Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  code          String // KK: 01–99; 00 means "no curation head"
+  active        Boolean              @default(true)
+  note          String?
+  createdBy     String
+  createdAt     DateTime             @default(now()) @db.Timestamptz(3)
+  deactivatedAt DateTime?            @db.Timestamptz(3)
+  deactivatedBy String?
+  assignments   CurationAssignment[]
+  draftUnits    UnitVersion[]
+  frozenUnits   UnitVersion[]        @relation("frozenCuration")
+
+  @@unique([companyId, code])
+  @@index([companyId, employeeId])
+}
+
+/**
+ * The last KK code issued in a company (only grows).
+ */
+model CurationCodeCounter {
+  companyId Int      @id
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  lastCode  Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/**
+ * A unit given to a curation head for a date range (validTo = last day; null = open). Independent of the
+ * official tree (parentId does not change). A unit's sub-units inherit it unless they have their own
+ * assignment for that date (decision of 2026-10-27). No two assignments of one unit overlap.
+ */
+model CurationAssignment {
+  id        Int          @id @default(autoincrement())
+  companyId Int
+  company   Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  orgUnitId Int
+  orgUnit   OrgUnit      @relation(fields: [orgUnitId], references: [id], onDelete: Restrict)
+  headId    Int
+  head      CurationHead @relation(fields: [headId], references: [id], onDelete: Restrict)
+  validFrom DateTime     @db.Date
+  validTo   DateTime?    @db.Date
+  reason    String
+  createdBy String
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  endedBy   String?
+  endedAt   DateTime?    @db.Timestamptz(3)
+  endReason String?
+
+  @@index([orgUnitId, validFrom])
+  @@index([headId])
+}
+
+/**
+ * An evaluation period (roadmap B5–B10; docs/08 §2.2, decisions of 2026-10-27): WHEN and WHO is evaluated,
+ * apart from the methodology version (HOW). One version may serve several periods; a period keeps its
+ * version once active. DRAFT → ACTIVE → CLOSED → ARCHIVED (reopening: ARCHIVED → CLOSED → ACTIVE, by an
+ * administrator with a reason). One ACTIVE grading period per company.
+ */
+model EvaluationPeriod {
+  id             Int                @id @default(autoincrement())
+  companyId      Int
+  company        Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  domain         String             @default("GRADING") // GRADING | COMPETENCY (later)
+  name           String
+  startDate      DateTime?          @db.Date
+  endDate        DateTime?          @db.Date
+  status         String             @default("DRAFT") // DRAFT | ACTIVE | CLOSED | ARCHIVED
+  modelVersionId Int?
+  modelVersion   ModelVersion?      @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  sourcePeriodId Int?
+  sourcePeriod   EvaluationPeriod?  @relation("periodSource", fields: [sourcePeriodId], references: [id], onDelete: Restrict)
+  derived        EvaluationPeriod[] @relation("periodSource")
+  migrated       Boolean            @default(false) // made by the migration from the assessments that existed before periods
+  note           String?
+  createdBy      String
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  activatedAt    DateTime?          @db.Timestamptz(3)
+  activatedBy    String?
+  closedAt       DateTime?          @db.Timestamptz(3)
+  closedBy       String?
+  archivedAt     DateTime?          @db.Timestamptz(3)
+  archivedBy     String?
+  reopenedAt     DateTime?          @db.Timestamptz(3)
+  reopenedBy     String?
+  assessments    Assessment[]
+  snapshots      PeriodSnapshot[]
+
+  @@index([companyId, domain, status])
+}
+
+/**
+ * What a period looked like when it was closed (roadmap B6/B7, docs/08 §2.3–§2.4): the methodology, the
+ * population and its grade table, and per assessment its context and result. Never changed or removed; a
+ * reopened period keeps its earlier snapshot as history (current = false) and a new close makes a new one.
+ * Closed and archived reports read only the current snapshot.
+ */
+model PeriodSnapshot {
+  id              Int                 @id @default(autoincrement())
+  companyId       Int
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  periodId        Int
+  period          EvaluationPeriod    @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  closeNo         Int // 1 for the first close, +1 after each reopening
+  current         Boolean             @default(true)
+  closedAt        DateTime            @default(now()) @db.Timestamptz(3)
+  closedBy        String
+  asOf            DateTime            @db.Date // the day structure, names and curation heads were taken
+  modelVersionId  Int
+  versionName     String
+  model           String // JSON: the model definition (rules) of the version
+  labels          String // JSON: display names of factors, options and grades (az, en)
+  maxScore        String // the population maximum the grade thresholds follow
+  gradeTable      String // JSON: the grade table at that maximum
+  populationCount Int
+  notes           String              @default("[]") // JSON: what was found at closing (e.g. structure chains that differ from the tree)
+  rows            PeriodSnapshotRow[]
+
+  @@unique([periodId, closeNo])
+  @@index([periodId, current])
+}
+
+/**
+ * One assessment of a closed period, frozen: position, structure, curation head, inputs and result.
+ */
+model PeriodSnapshotRow {
+  id               Int            @id @default(autoincrement())
+  snapshotId       Int
+  snapshot         PeriodSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Restrict)
+  assessmentId     Int
+  assessment       Assessment     @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  positionId       Int // the stable id comparisons use
+  position         Position       @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  pcode            String
+  title            String
+  positionActive   Boolean
+  assessmentStatus String // COMPLETED | DRAFT
+  inPopulation     Boolean // counted for the grade thresholds
+  orgUnitId        Int?
+  unit1Id          Int?
+  unit2Id          Int?
+  unit3Id          Int?
+  curationHeadId   Int?
+  kk               String         @default("00")
+  headcount        Int
+  currentBudget    String
+  marketMin        String?
+  marketMax        String?
+  totalScore       String?
+  totalPct         String?
+  grade            Int?
+  salaryMin        String?
+  salaryMid        String?
+  salaryMax        String?
+  breakdown        String?
+  warnings         String         @default("[]")
+  context          String // JSON: names and path of the units, the grading chain, curation head, answers, engine input, notes
+
+  @@unique([snapshotId, positionId])
+  @@index([positionId])
+}
+
+/**
+ * Structure versions (docs/11-structure-versions-plan.md, step A). The live structure is OrgUnit / Position:
+ * that is the ACTIVE version. These tables hold only a DRAFT of a new structure and the FROZEN content of a
+ * replaced version — never a second, freely edited copy of the active structure (database guards).
+ * Status DRAFT | ACTIVE | ARCHIVED | DISCARDED; one ACTIVE and at most one DRAFT per company.
+ * The initial version ("Versiya 1 — köçürülmüş", migrated) records the moment of the migration; its effective
+ * start is unknown (effectiveFrom NULL) — it is not a reconstructed history.
+ */
+model StructureVersion {
+  id               Int                  @id @default(autoincrement())
+  companyId        Int
+  company          Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  no               Int
+  name             String
+  status           String               @default("DRAFT")
+  effectiveFrom    DateTime?            @db.Date
+  effectiveTo      DateTime?            @db.Date
+  migrated         Boolean              @default(false)
+  migratedAt       DateTime?            @db.Timestamptz(3)
+  migrationSummary String? // JSON: counts and hashes of the live structure at the migration (not its content)
+  baseVersionId    Int?
+  baseVersion      StructureVersion?    @relation("versionBase", fields: [baseVersionId], references: [id], onDelete: Restrict)
+  derived          StructureVersion[]   @relation("versionBase")
+  baseStamp        String?
+  frozenAt         DateTime?            @db.Timestamptz(3) // the content was copied from the live tables (when it was replaced)
+  frozenDetail     Boolean              @default(false) // the freeze also kept lookup names, curation and assignments (step F); false = not kept
+  activationToken  String? // set only inside the activation transaction (step E), cleared before it commits
+  note             String?
+  createdBy        String
+  createdAt        DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  activatedAt      DateTime?            @db.Timestamptz(3)
+  activatedBy      String?
+  archivedAt       DateTime?            @db.Timestamptz(3)
+  archivedBy       String?
+  discardedAt      DateTime?            @db.Timestamptz(3)
+  discardedBy      String?
+  discardReason    String?
+  units            UnitVersion[]
+  positions        PositionVersion[]
+  lineage          StructureLineage[]
+  draftCodes       PositionCodeLedger[] @relation("draftPositionCodes")
+  draftUnitCodes   UnitCodeLedger[]     @relation("draftUnitCodes")
+  transfers        PositionTransfer[]
+  assignments      AssignmentVersion[]
+
+  @@unique([companyId, no])
+  @@index([companyId, status])
+}
+
+/**
+ * A unit in one structure version; `orgUnitId` is the stable identity (empty for a unit new in a draft).
+ */
+model UnitVersion {
+  id             Int                     @id @default(autoincrement())
+  companyId      Int
+  company        Company                 @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  versionId      Int
+  version        StructureVersion        @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  orgUnitId      Int?
+  orgUnit        OrgUnit?                @relation(fields: [orgUnitId], references: [id], onDelete: Restrict)
+  draftKey       String
+  externalRef    String?
+  parentRowId    Int? // the parent row in the SAME version, not a live unit: a version is a complete tree on its own
+  parent         UnitVersion?            @relation("unitVersionTree", fields: [parentRowId], references: [id], onDelete: Restrict)
+  children       UnitVersion[]           @relation("unitVersionTree")
+  managerRowId   Int?
+  manager        PositionVersion?        @relation("unitVersionManager", fields: [managerRowId], references: [id], onDelete: Restrict)
+  name           String
+  nameAz         String?
+  nameEn         String?
+  unitTypeId     Int?
+  unitType       OrganisationalUnitType? @relation(fields: [unitTypeId], references: [id], onDelete: Restrict)
+  type           String
+  level          Int
+  segmentId      Int?
+  segment        CodeSegment?            @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  segmentCode    String?
+  code           String?
+  active         Boolean                 @default(true)
+  matchBasis     String // STABLE_ID | EXTERNAL_KEY | ADMIN | NEW
+  // curation in the draft (step C): a head of its own, or explicitly none; neither = inherited / today's assignments
+  curationHeadId Int?
+  curationHead   CurationHead?           @relation(fields: [curationHeadId], references: [id], onDelete: Restrict)
+  noCuration     Boolean                 @default(false)
+  // kept by the freeze (step F): the names of the unit type and coding level, the effective curation head and KK on
+  // the last day of the version — the archive never reads today's lookups or curation in their place
+  typeNameAz     String?
+  typeNameEn     String?
+  segmentNameAz  String?
+  segmentNameEn  String?
+  frozenKk       String?
+  frozenHeadId   Int?
+  frozenHead     CurationHead?           @relation("frozenCuration", fields: [frozenHeadId], references: [id], onDelete: Restrict)
+  unitCodes      UnitCodeLedger[]
+  assignments    AssignmentVersion[]
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  homePositions  PositionVersion[]       @relation("positionVersionHome")
+  positions1     PositionVersion[]       @relation("positionVersionUnit1")
+  positions2     PositionVersion[]       @relation("positionVersionUnit2")
+  positions3     PositionVersion[]       @relation("positionVersionUnit3")
+  lineageTo      StructureLineage[]
+
+  @@unique([versionId, orgUnitId])
+  @@unique([versionId, draftKey])
+  @@index([versionId, parentRowId])
+  @@index([orgUnitId])
+  @@index([curationHeadId])
+  @@index([frozenHeadId])
+}
+
+/**
+ * A position in one structure version; `positionId` is the stable identity (empty for a position new in a draft).
+ */
+model PositionVersion {
+  id                Int                  @id @default(autoincrement())
+  companyId         Int
+  company           Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  versionId         Int
+  version           StructureVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  positionId        Int?
+  position          Position?            @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  draftKey          String
+  externalRef       String?
+  unitRowId         Int?
+  unit              UnitVersion?         @relation("positionVersionHome", fields: [unitRowId], references: [id], onDelete: Restrict)
+  unit1RowId        Int?
+  unit1             UnitVersion?         @relation("positionVersionUnit1", fields: [unit1RowId], references: [id], onDelete: Restrict)
+  unit2RowId        Int?
+  unit2             UnitVersion?         @relation("positionVersionUnit2", fields: [unit2RowId], references: [id], onDelete: Restrict)
+  unit3RowId        Int?
+  unit3             UnitVersion?         @relation("positionVersionUnit3", fields: [unit3RowId], references: [id], onDelete: Restrict)
+  reportsToRowId    Int?
+  reportsTo         PositionVersion?     @relation("positionVersionReports", fields: [reportsToRowId], references: [id], onDelete: Restrict)
+  reports           PositionVersion[]    @relation("positionVersionReports")
+  pcode             String?
+  codeState         String // PREVIEW (no code issued) | ISSUED (ledger) | LEGACY (an old code outside the ledger)
+  ledgerId          Int?
+  ledger            PositionCodeLedger?  @relation(fields: [ledgerId], references: [id], onDelete: Restrict)
+  rowNo             Int?
+  title             String
+  titleEn           String?
+  titleDetail       String               @default("")
+  categoryL1        String               @default("")
+  categoryL2        String               @default("")
+  positionCategory  String               @default("")
+  jobFamilyGroup    String               @default("")
+  jobFamily         String               @default("")
+  jobFamilyId       Int?
+  jobFamilyRef      JobFamily?           @relation(fields: [jobFamilyId], references: [id], onDelete: Restrict)
+  jobCategoryId     Int?
+  jobCategoryRef    JobCategory?         @relation(fields: [jobCategoryId], references: [id], onDelete: Restrict)
+  headcount         Int                  @default(0)
+  approvedHeadcount Int?
+  currentBudget     String               @default("0")
+  marketMin         String?
+  marketMax         String?
+  active            Boolean              @default(true)
+  matchBasis        String // STABLE_ID | EXTERNAL_KEY | ADMIN | NEW
+  createdAt         DateTime             @default(now()) @db.Timestamptz(3)
+  managedUnits      UnitVersion[]        @relation("unitVersionManager")
+  lineageTo         StructureLineage[]
+  draftCodes        PositionCodeLedger[] @relation("draftPositionCode")
+  transfers         PositionTransfer[]
+  assignments       AssignmentVersion[]
+
+  @@unique([versionId, positionId])
+  @@unique([versionId, draftKey])
+  @@unique([versionId, pcode])
+  @@index([versionId, unitRowId])
+  @@index([positionId])
+}
+
+/**
+ * How the rows of a version continue, merge, split or end the units and positions of the previous one (no forced 1:1).
+ */
+/// An assignment as it was recorded when its structure version was frozen (step F, docs/11 §2.8): the archive reads
+/// the employees of a past day from here, never from today's assignments (whose unit follows a moved position).
+/// Written only by the freeze; the rows of an archived version never change.
+model AssignmentVersion {
+  id            Int                @id @default(autoincrement())
+  companyId     Int
+  company       Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  versionId     Int
+  version       StructureVersion   @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  assignmentId  Int
+  assignment    EmployeeAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  employeeId    Int
+  employee      Employee           @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  positionId    Int
+  position      Position           @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  orgUnitId     Int
+  orgUnit       OrgUnit            @relation(fields: [orgUnitId], references: [id], onDelete: Restrict)
+  positionRowId Int? // the position's row in the same version (empty: the position is not part of it)
+  positionRow   PositionVersion?   @relation(fields: [positionRowId], references: [id], onDelete: Restrict)
+  unitRowId     Int? // the recorded unit's row in the same version
+  unitRow       UnitVersion?       @relation(fields: [unitRowId], references: [id], onDelete: Restrict)
+  startDate     DateTime           @db.Timestamptz(3)
+  endDate       DateTime?          @db.Timestamptz(3)
+  isPrimary     Boolean
+  status        String
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@unique([versionId, assignmentId])
+  @@index([versionId, positionRowId])
+  @@index([versionId, employeeId])
+  @@index([assignmentId])
+  @@index([employeeId])
+  @@index([positionId])
+  @@index([orgUnitId])
+}
+
+model StructureLineage {
+  id              Int              @id @default(autoincrement())
+  companyId       Int
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  versionId       Int
+  version         StructureVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  entity          String // UNIT | POSITION
+  kind            String // CONTINUE | NEW | ABOLISH | MERGE | SPLIT
+  groupKey        String
+  fromUnitId      Int?
+  fromUnit        OrgUnit?         @relation(fields: [fromUnitId], references: [id], onDelete: Restrict)
+  fromPositionId  Int?
+  fromPosition    Position?        @relation(fields: [fromPositionId], references: [id], onDelete: Restrict)
+  toUnitRowId     Int?
+  toUnitRow       UnitVersion?     @relation(fields: [toUnitRowId], references: [id], onDelete: Restrict)
+  toPositionRowId Int?
+  toPositionRow   PositionVersion? @relation(fields: [toPositionRowId], references: [id], onDelete: Restrict)
+  basis           String // STABLE_ID | EXTERNAL_KEY | ADMIN
+  approvedBy      String?
+  approvedAt      DateTime?        @db.Timestamptz(3)
+  createdBy       String
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@index([versionId, groupKey])
+  @@index([fromUnitId])
+  @@index([fromPositionId])
+}
+
+/**
+ * A planned move of an employee to a position of a structure DRAFT (docs/11 step D). Only a plan: assignments
+ * change at the activation (step E). One PLANNED transfer per employee and draft; what it was checked against
+ * (current primary assignment, target code and path, the day) tells the preview when it is out of date.
+ */
+model PositionTransfer {
+  id                  Int                  @id @default(autoincrement())
+  companyId           Int
+  company             Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  versionId           Int
+  version             StructureVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  employeeId          Int
+  employee            Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  fromAssignmentId    Int? // the current primary assignment when it was checked; empty = the employee had none (a first assignment)
+  fromAssignment      EmployeeAssignment?  @relation("transferFrom", fields: [fromAssignmentId], references: [id], onDelete: Restrict)
+  fromStamp           String // the assignment's updatedAt at the check, or NONE
+  targetRowId         Int? // empty only for a cancelled transfer whose row left the draft
+  targetRow           PositionVersion?     @relation(fields: [targetRowId], references: [id], onDelete: SetNull)
+  targetPcode         String // the fixed draft code it was checked against
+  targetStamp         String // code, path, activity and headcount of the target at the check
+  effectiveDate       DateTime             @db.Date // = the draft's effective date: old primary ends D-1, new starts D (step E)
+  reason              String
+  status              String               @default("PLANNED") // PLANNED | CANCELLED | APPLIED (by the activation, step E)
+  appliedAt           DateTime?            @db.Timestamptz(3)
+  appliedAssignmentId Int?                 @unique
+  appliedAssignment   EmployeeAssignment?  @relation("transferApplied", fields: [appliedAssignmentId], references: [id], onDelete: Restrict)
+  madeAssignments     EmployeeAssignment[] @relation("assignmentTransfer")
+  importRunId         Int?
+  importRun           ImportRun?           @relation(fields: [importRunId], references: [id], onDelete: SetNull)
+  rowNo               Int?
+  createdBy           String
+  createdAt           DateTime             @default(now()) @db.Timestamptz(3)
+  updatedBy           String?
+  updatedAt           DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  cancelledBy         String?
+  cancelledAt         DateTime?            @db.Timestamptz(3)
+
+  @@index([versionId, status])
+  @@index([employeeId])
+  @@index([targetRowId])
+}
+
+// ── Competencies, stage G1 (docs/12-position-competencies-plan.md, 2026-10-30) ─────────────────────────────
+// A domain of its own: it refers to the shared Position by its stable id and copies nothing of it. Scales are
+// versioned: a version a profile refers to is locked (lockedAt) and changes only as a new version. A position's
+// profile is versioned too: only a DRAFT changes; the ACTIVE one is replaced by activating the next draft, and a
+// replaced one stays (ARCHIVED) with its dates. Guard triggers: migration 20261030100000_competency_library.
+
+/**
+ * A rating scale (the system one: 1–5). Its levels live in versions. `code` is fixed.
+ */
+model CompetencyScale {
+  id            Int                      @id @default(autoincrement())
+  companyId     Int
+  company       Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code          String
+  nameAz        String
+  nameEn        String
+  descriptionAz String?
+  descriptionEn String?
+  isSystem      Boolean                  @default(false)
+  active        Boolean                  @default(true) // inactive: not offered for a new competency
+  createdBy     String
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                 @updatedAt @db.Timestamptz(3)
+  versions      CompetencyScaleVersion[]
+  competencies  Competency[]
+
+  @@unique([companyId, code])
+}
+
+/**
+ * One version of a scale: DRAFT (being prepared) → ACTIVE (the one new links use) → ARCHIVED (replaced).
+ */
+model CompetencyScaleVersion {
+  id          Int                      @id @default(autoincrement())
+  companyId   Int
+  company     Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  scaleId     Int
+  scale       CompetencyScale          @relation(fields: [scaleId], references: [id], onDelete: Restrict)
+  no          Int
+  status      String                   @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  lockedAt    DateTime?                @db.Timestamptz(3) // first used by a profile: its levels never change again
+  createdBy   String
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(3)
+  activatedAt DateTime?                @db.Timestamptz(3)
+  activatedBy String?
+  archivedAt  DateTime?                @db.Timestamptz(3)
+  levels      CompetencyScaleLevel[]
+  items       PositionCompetencyItem[]
+  assessments CompetencyAssessment[]
+
+  @@unique([scaleId, no])
+  @@index([companyId])
+}
+
+/**
+ * A level of a scale version: its score (exact decimal text), name and explanation.
+ */
+model CompetencyScaleLevel {
+  id             Int                      @id @default(autoincrement())
+  companyId      Int
+  company        Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  scaleVersionId Int
+  scaleVersion   CompetencyScaleVersion   @relation(fields: [scaleVersionId], references: [id], onDelete: Restrict)
+  score          String
+  nameAz         String
+  nameEn         String
+  descriptionAz  String?
+  descriptionEn  String?
+  items          PositionCompetencyItem[]
+
+  @@unique([scaleVersionId, score])
+}
+
+/**
+ * A competency of the library. `code` is fixed; its scale is fixed once a profile refers to it.
+ */
+/// The counter of the automatic competency codes (SR000001 …) of a company: only counts up, never removed (migration 20261101110000).
+model CompetencyCodeCounter {
+  companyId Int      @id
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  lastNo    Int      @default(0)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model Competency {
+  id              Int                        @id @default(autoincrement())
+  companyId       Int
+  company         Company                    @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code            String
+  nameAz          String
+  nameEn          String
+  descriptionAz   String?
+  descriptionEn   String?
+  categoryId      Int? // a value of the system lookup COMPETENCY_CATEGORY
+  category        LookupValue?               @relation("competencyCategory", fields: [categoryId], references: [id], onDelete: Restrict)
+  scaleId         Int
+  scale           CompetencyScale            @relation(fields: [scaleId], references: [id], onDelete: Restrict)
+  active          Boolean                    @default(true) // inactive: not offered for a new link, kept on existing profiles
+  createdBy       String
+  createdAt       DateTime                   @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                   @updatedAt @db.Timestamptz(3)
+  items           PositionCompetencyItem[]
+  assessmentItems CompetencyAssessmentItem[]
+
+  @@unique([companyId, code])
+  @@index([categoryId])
+  @@index([scaleId])
+}
+
+/**
+ * One version of the competency profile of a position (by its stable id, which survives a PCODE change and a new
+ * structure version). DRAFT | ACTIVE | ARCHIVED | DISCARDED; at most one DRAFT and one ACTIVE per position. In force
+ * from effectiveFrom to effectiveTo (empty = open); the versions in force never overlap.
+ */
+model PositionCompetencyProfile {
+  id            Int                         @id @default(autoincrement())
+  companyId     Int
+  company       Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  positionId    Int
+  position      Position                    @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  no            Int
+  status        String                      @default("DRAFT")
+  effectiveFrom DateTime?                   @db.Date
+  effectiveTo   DateTime?                   @db.Date
+  basedOnId     Int? // the version this draft was copied from
+  basedOn       PositionCompetencyProfile?  @relation("profileBase", fields: [basedOnId], references: [id], onDelete: Restrict)
+  copies        PositionCompetencyProfile[] @relation("profileBase")
+  createdBy     String
+  createdAt     DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                    @updatedAt @db.Timestamptz(3)
+  activatedAt   DateTime?                   @db.Timestamptz(3)
+  activatedBy   String?
+  archivedAt    DateTime?                   @db.Timestamptz(3)
+  discardedAt   DateTime?                   @db.Timestamptz(3)
+  discardedBy   String?
+  items         PositionCompetencyItem[]
+  assessments   CompetencyAssessment[]
+
+  @@unique([positionId, no])
+  @@index([companyId, status])
+}
+
+/**
+ * A competency of a profile version with its required level (of the scale version it was chosen in).
+ */
+model PositionCompetencyItem {
+  id              Int                       @id @default(autoincrement())
+  companyId       Int
+  company         Company                   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  profileId       Int
+  profile         PositionCompetencyProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  competencyId    Int
+  competency      Competency                @relation(fields: [competencyId], references: [id], onDelete: Restrict)
+  scaleVersionId  Int
+  scaleVersion    CompetencyScaleVersion    @relation(fields: [scaleVersionId], references: [id], onDelete: Restrict)
+  requiredLevelId Int
+  requiredLevel   CompetencyScaleLevel      @relation(fields: [requiredLevelId], references: [id], onDelete: Restrict)
+  weight          String? // positive exact decimal text; used only when the assessment model switches weights on
+  sortOrder       Int                       @default(1)
+
+  @@unique([profileId, competencyId])
+  @@index([competencyId])
+  @@index([scaleVersionId])
+  @@index([requiredLevelId])
+}
+
+// ── Competency assessment, stage G2 (docs/12) ──────────────────────────────────────────────────────────────
+// Its own periods and assessments, apart from grading. An assessment keeps the versioned context it was created
+// with (snapshot): later changes of the employee, assignment, position, profile or scale do not change it. Guard
+// triggers: migration 20261031100000_competency_assessment.
+
+/**
+ * An assessment model of the company; its rules live in versions (a version used by a period is locked).
+ */
+model CompetencyModel {
+  id            Int                      @id @default(autoincrement())
+  companyId     Int
+  company       Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  code          String
+  nameAz        String
+  nameEn        String
+  descriptionAz String?
+  descriptionEn String?
+  active        Boolean                  @default(true)
+  createdBy     String
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                 @updatedAt @db.Timestamptz(3)
+  versions      CompetencyModelVersion[]
+
+  @@unique([companyId, code])
+}
+
+/**
+ * The rules of a model: weighting on/off (off = equal weights), the rater kinds (JSON list; G2 runs MANAGER only),
+ * every competency answered before submitting, comment required. DRAFT → ACTIVE → ARCHIVED.
+ */
+model CompetencyModelVersion {
+  id                Int                    @id @default(autoincrement())
+  companyId         Int
+  company           Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  modelId           Int
+  model             CompetencyModel        @relation(fields: [modelId], references: [id], onDelete: Restrict)
+  no                Int
+  status            String                 @default("DRAFT")
+  weighted          Boolean                @default(false)
+  raters            String                 @default("[\"MANAGER\"]")
+  requireAllAnswers Boolean                @default(true)
+  commentRequired   Boolean                @default(false)
+  lockedAt          DateTime?              @db.Timestamptz(3) // first used by an active period: the rules never change again
+  createdBy         String
+  createdAt         DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @db.Timestamptz(3)
+  activatedAt       DateTime?              @db.Timestamptz(3)
+  activatedBy       String?
+  archivedAt        DateTime?              @db.Timestamptz(3)
+  periods           CompetencyPeriod[]
+  assessments       CompetencyAssessment[]
+
+  @@unique([modelId, no])
+  @@index([companyId])
+}
+
+/**
+ * A competency assessment period (not a grading period). The management status (DRAFT → ACTIVE; closing and the
+ * archive come with G3) is apart from the work status of each assessment. Active: model version and reference date fixed.
+ */
+model CompetencyPeriod {
+  id             Int                    @id @default(autoincrement())
+  companyId      Int
+  company        Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  name           String
+  startDate      DateTime               @db.Date
+  endDate        DateTime               @db.Date
+  referenceDate  DateTime               @db.Date // the day the employee's assignment, position and profile are taken on
+  modelVersionId Int
+  modelVersion   CompetencyModelVersion @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  status         String                 @default("DRAFT")
+  createdBy      String
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @db.Timestamptz(3)
+  activatedAt    DateTime?              @db.Timestamptz(3)
+  activatedBy    String?
+  // G3 (docs/12 §7): closing writes who, when and what the snapshot lacks (model/scale names, display rule, counts);
+  // a closed or archived period never changes (database trigger)
+  closedAt       DateTime?              @db.Timestamptz(3)
+  closedBy       String?
+  closeSummary   String? // JSON, see src/core/competency-close.ts
+  archivedAt     DateTime?              @db.Timestamptz(3)
+  archivedBy     String?
+  archiveSummary String? // JSON
+  assessments    CompetencyAssessment[]
+
+  @@index([companyId, status])
+}
+
+/**
+ * The assessment of one employee on one assignment in one period, with the context it was created with. Work status:
+ * DRAFT → SUBMITTED → COMPLETED (HR review) → PUBLISHED; SUBMITTED/COMPLETED → RETURNED (with a reason) → SUBMITTED;
+ * DRAFT/RETURNED → CANCELLED. One live assessment per period, employee and assignment.
+ */
+model CompetencyAssessment {
+  id             Int                         @id @default(autoincrement())
+  companyId      Int
+  company        Company                     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  periodId       Int
+  period         CompetencyPeriod            @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  employeeId     Int
+  employee       Employee                    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  assignmentId   Int
+  assignment     EmployeeAssignment          @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  isPrimary      Boolean
+  positionId     Int
+  position       Position                    @relation(fields: [positionId], references: [id], onDelete: Restrict)
+  // the context as it was when the assessment was created
+  employeeNo     String
+  employeeName   String
+  pcode          String
+  positionTitle  String
+  structurePath  String
+  // the structure at creation, filled by the database on insert and fixed afterwards (migration 20261102120000);
+  // scopeRecordedAt NULL = created before it: no unit ids were kept (docs/12 §7.9)
+  homeUnitId         Int?
+  unitPathIds        Int[]     @default([])
+  structureVersionId Int?
+  scopeRecordedAt    DateTime? @db.Timestamptz(3)
+  referenceDate  DateTime                    @db.Date
+  modelVersionId Int
+  modelVersion   CompetencyModelVersion      @relation(fields: [modelVersionId], references: [id], onDelete: Restrict)
+  weighted       Boolean
+  profileId      Int
+  profile        PositionCompetencyProfile   @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  scaleVersionId Int
+  scaleVersion   CompetencyScaleVersion      @relation(fields: [scaleVersionId], references: [id], onDelete: Restrict)
+  scaleLevels    String // JSON: the levels of the scale version (id, score, names, explanations)
+  warnings       String                      @default("[]") // JSON: what HR was shown when the participant was confirmed
+  raterUserId    Int?
+  rater          User?                       @relation("competencyRater", fields: [raterUserId], references: [id], onDelete: Restrict)
+  status         String                      @default("DRAFT")
+  overallComment String?
+  weightedSum    String? // Σ score × weight, exact decimal text, at submission
+  weightSum      String? // Σ weight
+  finalScore     String? // weightedSum / weightSum rounded half-up to 2 decimals (the exact parts are kept above)
+  returnReason   String?
+  submittedAt    DateTime?                   @db.Timestamptz(3)
+  submittedBy    String?
+  completedAt    DateTime?                   @db.Timestamptz(3)
+  completedBy    String?
+  publishedAt    DateTime?                   @db.Timestamptz(3)
+  publishedBy    String?
+  cancelledAt    DateTime?                   @db.Timestamptz(3)
+  cancelledBy    String?
+  createdBy      String
+  createdAt      DateTime                    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                    @updatedAt @db.Timestamptz(3)
+  items          CompetencyAssessmentItem[]
+  answers        CompetencyAnswer[]
+  raters         CompetencyRaterAssignment[]
+  events         CompetencyAssessmentEvent[]
+
+  @@index([periodId, status])
+  @@index([raterUserId, status])
+  @@index([employeeId])
+}
+
+/**
+ * A competency of the assessment as the profile gave it: names, required level and weight copied.
+ */
+model CompetencyAssessmentItem {
+  id              Int                  @id @default(autoincrement())
+  companyId       Int
+  company         Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assessmentId    Int
+  assessment      CompetencyAssessment @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  competencyId    Int
+  competency      Competency           @relation(fields: [competencyId], references: [id], onDelete: Restrict)
+  profileId       Int // the profile version this line came from
+  code            String
+  nameAz          String
+  nameEn          String
+  descriptionAz   String?
+  descriptionEn   String?
+  requiredLevelId Int
+  requiredScore   String
+  requiredNameAz  String
+  requiredNameEn  String
+  profileWeight   String? // the weight in the profile
+  weight          String // the weight used: the profile weight when the model weights, else 1
+  sortOrder       Int
+  supersededAt    DateTime?            @db.Timestamptz(3) // replaced by an approved profile update
+  supersededBy    String?
+  answers         CompetencyAnswer[]
+
+  @@index([assessmentId])
+}
+
+/**
+ * An answer with its author. A new author or a cleared answer ends it (current = false); it is never deleted.
+ */
+model CompetencyAnswer {
+  id           Int                      @id @default(autoincrement())
+  companyId    Int
+  company      Company                  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assessmentId Int
+  assessment   CompetencyAssessment     @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  itemId       Int
+  item         CompetencyAssessmentItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  levelId      Int
+  score        String
+  comment      String?
+  authorUserId Int?
+  authorName   String
+  current      Boolean                  @default(true)
+  endedAt      DateTime?                @db.Timestamptz(3)
+  endReason    String?
+  createdAt    DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime                 @updatedAt @db.Timestamptz(3)
+
+  @@index([assessmentId])
+  @@index([itemId])
+}
+
+/**
+ * Who rated the assessment and when: proposed from the reporting line or chosen by HR (with a reason).
+ */
+model CompetencyRaterAssignment {
+  id              Int                  @id @default(autoincrement())
+  companyId       Int
+  company         Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assessmentId    Int
+  assessment      CompetencyAssessment @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  userId          Int
+  user            User                 @relation("competencyRaterHistory", fields: [userId], references: [id], onDelete: Restrict)
+  userName        String
+  raterEmployeeId Int?
+  basis           String // REPORTS_TO | HR_CHOICE
+  reason          String?
+  assignedBy      String
+  assignedAt      DateTime             @default(now()) @db.Timestamptz(3)
+  endedAt         DateTime?            @db.Timestamptz(3)
+  endedBy         String?
+  answersDecision String? // when ended: KEPT | CLEARED
+
+  @@index([assessmentId])
+}
+
+/**
+ * The work-status history of an assessment (append-only).
+ */
+model CompetencyAssessmentEvent {
+  id           Int                  @id @default(autoincrement())
+  companyId    Int
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assessmentId Int
+  assessment   CompetencyAssessment @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  fromStatus   String?
+  toStatus     String
+  reason       String?
+  byName       String
+  at           DateTime             @default(now()) @db.Timestamptz(3)
+
+  @@index([assessmentId])
+}

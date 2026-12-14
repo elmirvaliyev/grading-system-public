@@ -1,0 +1,1506 @@
+{
+ "source": "Grading Rev1.xlsx",
+ "exportedAt": "2026-10-06",
+ "model": {
+  "name": "Grading Model v1 (Excel Rev1)",
+  "gradeMethod": "FORMULA",
+  "salaryMethod": "FORMULA",
+  "factors": [
+   {
+    "code": "total",
+    "name": "Tam göstərici",
+    "parentCode": null,
+    "kind": "GROUP",
+    "weight": 1,
+    "calcOrder": 1,
+    "sortOrder": 1,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "responsibility",
+    "name": "Cavabdehlik",
+    "parentCode": "total",
+    "kind": "GROUP",
+    "weight": 0.35,
+    "calcOrder": 1,
+    "sortOrder": 2,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "reporting",
+    "name": "Hesabatlılıq",
+    "parentCode": "responsibility",
+    "kind": "GROUP",
+    "weight": 0.2,
+    "calcOrder": 1,
+    "sortOrder": 3,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "reporting_type",
+    "name": "Hesabatın növü",
+    "parentCode": "reporting",
+    "kind": "INDICATOR",
+    "weight": 1,
+    "calcOrder": 1,
+    "sortOrder": 4,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Hesabat almaq",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Koordinasiya etmək",
+      "coefficient": 0.6666666666666666,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Hesabat hazırlamaq",
+      "coefficient": 0.3333333333333333,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "resp_list",
+    "name": "Vəzifə (peşə) üzrə cavabdehliklərin (məsuliyyətlərin) siyahısı",
+    "parentCode": "responsibility",
+    "kind": "GROUP",
+    "weight": 0.8,
+    "calcOrder": 2,
+    "sortOrder": 5,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "resp_type",
+    "name": "Cavabdehliyin növü",
+    "parentCode": "resp_list",
+    "kind": "INDICATOR",
+    "weight": 0.34,
+    "calcOrder": 1,
+    "sortOrder": 6,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Yoxdur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Əmlak və digər maddi öhdəliklər",
+      "coefficient": 0.25,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Maliyyə",
+      "coefficient": 0.5,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Hüquq və qanunvericilik",
+      "coefficient": 0.75,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "Strateji məsələlər",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 5,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "resp_obligation",
+    "name": "Cavabdehliyin öhdəliyi",
+    "parentCode": "resp_list",
+    "kind": "INDICATOR",
+    "weight": 0.33,
+    "calcOrder": 2,
+    "sortOrder": 7,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Birbaşa rəhbər / Daxili müştərilər",
+      "coefficient": 0.25,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Xarici Müştərilər və tərəfdaşlar",
+      "coefficient": 0.5,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Dövlət qurumları",
+      "coefficient": 0.75,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "İdarə Heyəti",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "resp_effect",
+    "name": "Cavabdehliyin təsiri",
+    "parentCode": "resp_list",
+    "kind": "INDICATOR",
+    "weight": 0.33,
+    "calcOrder": 3,
+    "sortOrder": 8,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Qeyri-maddi",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Maddi ",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "qualification",
+    "name": "Kvalifikasiya tələbləri və kompetensiyalar",
+    "parentCode": "total",
+    "kind": "GROUP",
+    "weight": 0.5,
+    "calcOrder": 2,
+    "sortOrder": 9,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "functional",
+    "name": "Funksional səriştələr",
+    "parentCode": "qualification",
+    "kind": "GROUP",
+    "weight": 0.2,
+    "calcOrder": 1,
+    "sortOrder": 10,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "autonomy",
+    "name": "Sərbəst fəaliyyət",
+    "parentCode": "functional",
+    "kind": "INDICATOR",
+    "weight": 0.34,
+    "calcOrder": 1,
+    "sortOrder": 11,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "E",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "D",
+      "coefficient": 0.25,
+      "group": null,
+      "description": "Sadə tapşırıqlar və ya təkrarlanan proseslər nəzarət altında icra edilir. — kiçik mütəxəssis",
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "C",
+      "coefficient": 0.5,
+      "group": null,
+      "description": "İcra edilən işlərin təsir edəcəyi proseslər başa düşülür, işlər müəyyən edilmiş fəaliyyət istiqamətində qismən-müstəqil şəkildə icra edilir. — mütəxəssis və aparıcı mütəxəssis",
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "B",
+      "coefficient": 0.75,
+      "group": null,
+      "description": "Daxili prosedurların əsasını təşkil edən prinsiplər başa düşülür, işlər nəzəri biliklərə və ya əldə edilmiş təcrübəyə əsaslanaraq müstəqil şəkildə həyata keçirilir. — baş mütəxəssis və icraçı rəhbər",
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "A",
+      "coefficient": 1,
+      "group": null,
+      "description": "Proseslər tam sərbəst fəaliyyət göstərərək bir-birilə əlaqələndirilir, həyata keçirilən işlər təşkilatın uzunmüddətli fəaliyyətinə təsir göstərir. — Taktiki və strateji rəhbər",
+      "sortOrder": 5,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "decision_making",
+    "name": "Qərarvermə",
+    "parentCode": "functional",
+    "kind": "INDICATOR",
+    "weight": 0.33,
+    "calcOrder": 2,
+    "sortOrder": 12,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "E",
+      "coefficient": 0.2,
+      "group": null,
+      "description": "Bütün işlər rutindir və müəyyən edilmiş prosedurlara əsasən icra edilir.",
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "D",
+      "coefficient": 0.4,
+      "group": null,
+      "description": "Bütün işlər rutindir və müəyyən edilmiş prosedurlara əsasən icra edilir.",
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "C",
+      "coefficient": 0.6,
+      "group": null,
+      "description": "Gündəlik işlərdə yarana biləcək çətinlikləri həll edir. Əsasən müəyyən edilmiş prosedurlara uyğun olaraq iş icra edilir. Məsul olduğu işlərin prioritetliyini təyin edir və vaxtın səmərəli istifadəsi təşkil edilir. — mütəxəssis",
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "B",
+      "coefficient": 0.8,
+      "group": null,
+      "description": "Nəzəri biliklərə və ya təcrübəyə əsaslanaraq səlahiyyətləri çərçivəsində problemlərin həll yolunu təklif edir. Rəhbərlik tərəfindən verilmiş qərarların icrasını istiqamətləndirir. — aparıcı mütəxəssis icraçı rəhbər",
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "A",
+      "coefficient": 1,
+      "group": null,
+      "description": "Nəzəri bilik və təcrübəsinə əsaslanaraq mövcud prosedurlarla/proseslərlə tənzimlənməyən hallar ilə bağlı yarana biləcək risklər və strateji hədəflər üçün qərar qəbul edir, qərarların tətbiqinə nəzarət edir.  — Taktiki və strateji rəhbər",
+      "sortOrder": 5,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "planning",
+    "name": "Planlama və təşkilandırma",
+    "parentCode": "functional",
+    "kind": "INDICATOR",
+    "weight": 0.33,
+    "calcOrder": 3,
+    "sortOrder": 13,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "E",
+      "coefficient": 0.2,
+      "group": null,
+      "description": "Birbaşa nəzarət altında gündəlik təkrarlanan işləri  müəyyən edilmiş prosedurlara və icra planlarına əsasən həyata keçirir.",
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "D",
+      "coefficient": 0.4,
+      "group": null,
+      "description": "Birbaşa nəzarət altında gündəlik təkrarlanan işləri  müəyyən edilmiş prosedurlara və icra planlarına əsasən həyata keçirir.",
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "C",
+      "coefficient": 0.6,
+      "group": null,
+      "description": "Vəzifə öhdəlikləri üzrə prioritetlərini idarə edir və icra planına uyğun olaraq məsul olduğu işlər həyata keçirilir. — kiçik və aparıcı",
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "B",
+      "coefficient": 0.8,
+      "group": null,
+      "description": "Səlahiyyətləri çərçivəsində işlərin həyata keçirilməsi üçün iş planlarını formalaşdırır və onların icrası üçün zəruri metodları müəyyən edir. — baş mütəxəssis və icraçı rəhbər",
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "A",
+      "coefficient": 1,
+      "group": null,
+      "description": "Təşkilatın uzunmüddətli fəaliyyəti və strateji hədəfləri ilə əlaqədar olan işləri planlaşdırır, zəruri büdcə və resursları müəyyən edir.  — Taktiki və strateji rəhbər",
+      "sortOrder": 5,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "skills",
+    "name": "Bacarıqlar",
+    "parentCode": "qualification",
+    "kind": "GROUP",
+    "weight": 0.25,
+    "calcOrder": 2,
+    "sortOrder": 14,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "language",
+    "name": "Xarici dil bacarıqları",
+    "parentCode": "skills",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 1,
+    "sortOrder": 15,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Məlumatlılıq",
+      "coefficient": 0.3333333333333333,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Tətbiq",
+      "coefficient": 0.6666666666666666,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Ustalıq",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "computer",
+    "name": "Kompüter bacarıqları",
+    "parentCode": "skills",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 2,
+    "sortOrder": 16,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Məlumatlılıq",
+      "coefficient": 0.3333333333333333,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Tətbiq",
+      "coefficient": 0.6666666666666666,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Ustalıq",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "functional_skill",
+    "name": "Funksional bacarıqlar",
+    "parentCode": "skills",
+    "kind": "INDICATOR",
+    "weight": 0.5,
+    "calcOrder": 3,
+    "sortOrder": 17,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "E",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "D",
+      "coefficient": 0.25,
+      "group": null,
+      "description": "Rutin və təkrarlanan işlərin icrası üçün zəruri səriştələrə malikdir.",
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "C",
+      "coefficient": 0.5,
+      "group": null,
+      "description": "Səlahiyyətləri çərçivəsində təşkilatın prosedurlarını və nəzəri əsaslarını bilir, qanunvericilik və təşkilatın prosedurlarına uyğun olaraq işləri icra edir.  — texniki icraçı və kiçik mütəxəssis",
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "B",
+      "coefficient": 0.75,
+      "group": null,
+      "description": "Kompleks məsələlərin həlli üçün zəruri olan səriştələrə malikdir, işin daha da səmərəli icrası məqsədilə  nəzəri biliklərə və ya təcrübəyə əsaslanaraq təklif və təşəbbüs irəli sürür. — mütəxəssis və icraçı rəhbər",
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "A",
+      "coefficient": 1,
+      "group": null,
+      "description": "Müxtəlif sahələrdə nəzəri biliklərini tətbiq edir, yenilikçi yanaşma və həllər nümayiş etdirir. Çalışdığı sahəni dərindən dərk edir və təşkilatın prosedurları və standartlarının inkişafında iştirak edir. Səlahiyyətləri çərçivəsində komandaları idarə edir. — Taktiki və strateji rəhbər",
+      "sortOrder": 5,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "edu_exp",
+    "name": "Təhsil və təcrübə göstəriciləri üzrə əsas tələblər",
+    "parentCode": "qualification",
+    "kind": "GROUP",
+    "weight": 0.55,
+    "calcOrder": 3,
+    "sortOrder": 18,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "education_level",
+    "name": "Təhsil pilləsi",
+    "parentCode": "edu_exp",
+    "kind": "INDICATOR",
+    "weight": 0.225,
+    "calcOrder": 1,
+    "sortOrder": 19,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Ümumi",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Peşə",
+      "coefficient": 0.33,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Orta ixtisas",
+      "coefficient": 0.66,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Ali",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "education_direction",
+    "name": "Təhsil istiqaməti",
+    "parentCode": "edu_exp",
+    "kind": "INDICATOR",
+    "weight": 0.225,
+    "calcOrder": 2,
+    "sortOrder": 20,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "İstənilən",
+      "coefficient": 0.67,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Müvafiq sahə üzrə",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "certificate",
+    "name": "Sertifikat",
+    "parentCode": "edu_exp",
+    "kind": "INDICATOR",
+    "weight": 0.1,
+    "calcOrder": 3,
+    "sortOrder": 21,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunur",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "experience",
+    "name": "Təcrübə",
+    "parentCode": "edu_exp",
+    "kind": "INDICATOR",
+    "weight": 0.45,
+    "calcOrder": 4,
+    "sortOrder": 22,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Tələb olunmur",
+      "coefficient": 0,
+      "group": null,
+      "description": "Kiçik m, fəhlə, texniki icraçılar",
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "1 il",
+      "coefficient": 0.2,
+      "group": null,
+      "description": "Mütəxəssis,  Aparıcı m",
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "2 il",
+      "coefficient": 0.4,
+      "group": null,
+      "description": "Bmm,Qrm, Baş mütəxəssis",
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "3 il",
+      "coefficient": 0.6,
+      "group": null,
+      "description": "Şmm,Bölmə m, qrup rəhbəri",
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "5 il",
+      "coefficient": 0.8,
+      "group": null,
+      "description": "Dmm, Şöbə m",
+      "sortOrder": 5,
+      "active": true
+     },
+     {
+      "label": "5 il və yuxarı",
+      "coefficient": 1,
+      "group": null,
+      "description": "Departament +",
+      "sortOrder": 6,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "conditions_hierarchy",
+    "name": "Əmək şəraiti və ierarxiya faktoru",
+    "parentCode": "total",
+    "kind": "GROUP",
+    "weight": 0.15,
+    "calcOrder": 3,
+    "sortOrder": 23,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "hierarchy",
+    "name": "İerarxiya faktoru",
+    "parentCode": "conditions_hierarchy",
+    "kind": "GROUP",
+    "weight": 0.4,
+    "calcOrder": 1,
+    "sortOrder": 24,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "hierarchy_structure",
+    "name": "Strukturun ierarxiya dərəcəsi",
+    "parentCode": "hierarchy",
+    "kind": "INDICATOR",
+    "weight": 0.5,
+    "calcOrder": 1,
+    "sortOrder": 25,
+    "active": true,
+    "sourceType": "FORMULA",
+    "attributeKey": null,
+    "formula": "IF(unit3_type = \"Bölmə\", COEF(unit3_type), IF(unit2_type = \"Şöbə\", COEF(unit2_type), IF(unit1_type = \"Departament\", COEF(unit1_type), IF(unit1_type = \"Rəhbərlik\", COEF(unit1_type), 0))))",
+    "description": null,
+    "options": [
+     {
+      "label": "Rəhbərlik",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Departament",
+      "coefficient": 0.75,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Şöbə",
+      "coefficient": 0.5,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Bölmə",
+      "coefficient": 0.25,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "position_category",
+    "name": "Vəzifənin kateqoriyası",
+    "parentCode": "hierarchy",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 2,
+    "sortOrder": 26,
+    "active": true,
+    "sourceType": "ATTRIBUTE",
+    "attributeKey": "position_category",
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Strateji rəhbər",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Yuxarı xətt rəhbər",
+      "coefficient": 0.9090909090909091,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Orta xətt rəhbər",
+      "coefficient": 0.8181818181818182,
+      "group": null,
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Aşağı xətt rəhbər",
+      "coefficient": 0.7272727272727273,
+      "group": null,
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "Baş mütəxəssis",
+      "coefficient": 0.6363636363636364,
+      "group": null,
+      "description": null,
+      "sortOrder": 5,
+      "active": true
+     },
+     {
+      "label": "Aparıcı mütəxəssis",
+      "coefficient": 0.5454545454545454,
+      "group": null,
+      "description": null,
+      "sortOrder": 6,
+      "active": true
+     },
+     {
+      "label": "Mütəxəssis",
+      "coefficient": 0.45454545454545453,
+      "group": null,
+      "description": null,
+      "sortOrder": 7,
+      "active": true
+     },
+     {
+      "label": "Kiçik mütəxəssis",
+      "coefficient": 0.36363636363636365,
+      "group": null,
+      "description": null,
+      "sortOrder": 8,
+      "active": true
+     },
+     {
+      "label": "Texniki icraçı",
+      "coefficient": 0.2727272727272727,
+      "group": null,
+      "description": null,
+      "sortOrder": 9,
+      "active": true
+     },
+     {
+      "label": "İxtisaslı fəhlə",
+      "coefficient": 0.18181818181818182,
+      "group": null,
+      "description": null,
+      "sortOrder": 10,
+      "active": true
+     },
+     {
+      "label": "İxtisassız fəhlə",
+      "coefficient": 0.09090909090909091,
+      "group": null,
+      "description": null,
+      "sortOrder": 11,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "job_family",
+    "name": "Biznesə təsir",
+    "parentCode": "hierarchy",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 3,
+    "sortOrder": 27,
+    "active": true,
+    "sourceType": "ATTRIBUTE",
+    "attributeKey": "job_family",
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Anbar",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Audit",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     },
+     {
+      "label": "Avtomatika",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 3,
+      "active": true
+     },
+     {
+      "label": "Energetika",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 4,
+      "active": true
+     },
+     {
+      "label": "HR",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 5,
+      "active": true
+     },
+     {
+      "label": "Hüquq",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 6,
+      "active": true
+     },
+     {
+      "label": "İnzibati",
+      "coefficient": 0.55,
+      "group": "D",
+      "description": null,
+      "sortOrder": 7,
+      "active": true
+     },
+     {
+      "label": "İstehsalat",
+      "coefficient": 1,
+      "group": "A",
+      "description": null,
+      "sortOrder": 8,
+      "active": true
+     },
+     {
+      "label": "İT",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 9,
+      "active": true
+     },
+     {
+      "label": "Kənd təsərrüfatı",
+      "coefficient": 1,
+      "group": "A",
+      "description": null,
+      "sortOrder": 10,
+      "active": true
+     },
+     {
+      "label": "Keyfiyyətə nəzarət",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 11,
+      "active": true
+     },
+     {
+      "label": "Logistika",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 12,
+      "active": true
+     },
+     {
+      "label": "Maliyyə",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 13,
+      "active": true
+     },
+     {
+      "label": "Marketinq",
+      "coefficient": 1,
+      "group": "A",
+      "description": null,
+      "sortOrder": 14,
+      "active": true
+     },
+     {
+      "label": "Mexanika",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 15,
+      "active": true
+     },
+     {
+      "label": "Mühasibatlıq",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 16,
+      "active": true
+     },
+     {
+      "label": "Rəhbərlik",
+      "coefficient": 1,
+      "group": "A",
+      "description": null,
+      "sortOrder": 17,
+      "active": true
+     },
+     {
+      "label": "Risk",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 18,
+      "active": true
+     },
+     {
+      "label": "Satış",
+      "coefficient": 1,
+      "group": "A",
+      "description": null,
+      "sortOrder": 19,
+      "active": true
+     },
+     {
+      "label": "SƏTƏM",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 20,
+      "active": true
+     },
+     {
+      "label": "Təchizat",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 21,
+      "active": true
+     },
+     {
+      "label": "Təftiş",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 22,
+      "active": true
+     },
+     {
+      "label": "Təhlükəsizlik",
+      "coefficient": 0.55,
+      "group": "D",
+      "description": null,
+      "sortOrder": 23,
+      "active": true
+     },
+     {
+      "label": "Təsərrüfat",
+      "coefficient": 0.55,
+      "group": "D",
+      "description": null,
+      "sortOrder": 24,
+      "active": true
+     },
+     {
+      "label": "Texniki",
+      "coefficient": 0.85,
+      "group": "B",
+      "description": null,
+      "sortOrder": 25,
+      "active": true
+     },
+     {
+      "label": "Xüsusi olmayan",
+      "coefficient": 0.55,
+      "group": "D",
+      "description": null,
+      "sortOrder": 26,
+      "active": true
+     },
+     {
+      "label": "Xüsusi texnika",
+      "coefficient": 0.7,
+      "group": "C",
+      "description": null,
+      "sortOrder": 27,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "working_conditions",
+    "name": "Vəzifənin əmək şəraiti",
+    "parentCode": "conditions_hierarchy",
+    "kind": "GROUP",
+    "weight": 0.6,
+    "calcOrder": 2,
+    "sortOrder": 28,
+    "active": true,
+    "sourceType": null,
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": []
+   },
+   {
+    "code": "physical_work",
+    "name": "Fiziki iş",
+    "parentCode": "working_conditions",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 1,
+    "sortOrder": 29,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Yoxdur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Var",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "location",
+    "name": "Məkan",
+    "parentCode": "working_conditions",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 2,
+    "sortOrder": 30,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Qapalı",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Açıq",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "weight_lifting",
+    "name": "Ağırlıq",
+    "parentCode": "working_conditions",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 3,
+    "sortOrder": 31,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Yoxdur",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Var",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   },
+   {
+    "code": "walking",
+    "name": "Gəzmək",
+    "parentCode": "working_conditions",
+    "kind": "INDICATOR",
+    "weight": 0.25,
+    "calcOrder": 4,
+    "sortOrder": 32,
+    "active": true,
+    "sourceType": "ANSWER",
+    "attributeKey": null,
+    "formula": null,
+    "description": null,
+    "options": [
+     {
+      "label": "Xeyr",
+      "coefficient": 0,
+      "group": null,
+      "description": null,
+      "sortOrder": 1,
+      "active": true
+     },
+     {
+      "label": "Bəli",
+      "coefficient": 1,
+      "group": null,
+      "description": null,
+      "sortOrder": 2,
+      "active": true
+     }
+    ]
+   }
+  ],
+  "parameters": [
+   {
+    "code": "total_point",
+    "name": "Total points",
+    "value": "100",
+    "type": "number",
+    "usedBy": "Factor tree (root points); total %",
+    "description": "Indicators!I74 — maximum score of the model",
+    "active": true
+   },
+   {
+    "code": "grade_count",
+    "name": "Number of grades",
+    "value": "20",
+    "type": "integer",
+    "usedBy": "Formulas: score_min",
+    "description": "Typed as \"20\" inside ToRate!E — top grade number",
+    "active": true
+   },
+   {
+    "code": "salary_step_rate",
+    "name": "Salary step rate (top grade)",
+    "value": "0.3",
+    "type": "percent",
+    "usedBy": "Formulas: step_pct",
+    "description": "Typed as \"30%\" inside ToRate!H — step between the two top grades; lower grades scale down proportionally",
+    "active": true
+   },
+   {
+    "code": "inflation_rate",
+    "name": "Inflation",
+    "value": "0.03",
+    "type": "percent",
+    "usedBy": "Formulas: increase_pct",
+    "description": "ToRate!C2 — added to every grade step",
+    "active": true
+   },
+   {
+    "code": "min_wage",
+    "name": "Minimum wage",
+    "value": "500",
+    "type": "number",
+    "usedBy": "Formulas: salary_min",
+    "description": "ToRate!G2 — salary of grade 0",
+    "active": true
+   },
+   {
+    "code": "report_split_unit",
+    "name": "Site split for the grade × category report",
+    "value": "Şəmkir istehsal sahəsi",
+    "type": "text",
+    "usedBy": "Reports: grade × category",
+    "description": "ToRate!O:AM — level-1 structure reported separately",
+    "active": true
+   }
+  ],
+  "formulas": [
+   {
+    "code": "score_min",
+    "name": "Score — band minimum",
+    "expression": "IF(g = 0, 0, g / grade_count * max_score)",
+    "description": "ToRate!E — grade threshold: grade ÷ grade count × highest score",
+    "sortOrder": 1
+   },
+   {
+    "code": "score_width",
+    "name": "Score — band width",
+    "expression": "IF(g = 0, 0, score_min - prev_score_min)",
+    "description": "ToRate!D",
+    "sortOrder": 2
+   },
+   {
+    "code": "score_mid",
+    "name": "Score — band midpoint",
+    "expression": "score_min + score_width / 2",
+    "description": "ToRate!F",
+    "sortOrder": 3
+   },
+   {
+    "code": "score_max",
+    "name": "Score — band maximum",
+    "expression": "score_mid + score_width / 2",
+    "description": "ToRate!G",
+    "sortOrder": 4
+   },
+   {
+    "code": "step_pct",
+    "name": "Step % between grades",
+    "expression": "IF(g = 0, 0, score_min * salary_step_rate / max_score)",
+    "description": "ToRate!H",
+    "sortOrder": 5
+   },
+   {
+    "code": "increase_pct",
+    "name": "Step % incl. inflation",
+    "expression": "IF(g = 0, 0, step_pct + inflation_rate)",
+    "description": "ToRate!I",
+    "sortOrder": 6
+   },
+   {
+    "code": "salary_min",
+    "name": "Salary — minimum",
+    "expression": "IF(g = 0, min_wage, prev_salary_min + prev_salary_min * increase_pct)",
+    "description": "ToRate!K",
+    "sortOrder": 7
+   },
+   {
+    "code": "salary_gap",
+    "name": "Salary gap to grade below",
+    "expression": "IF(g = 0, 0, salary_min - prev_salary_min)",
+    "description": "ToRate!J",
+    "sortOrder": 8
+   },
+   {
+    "code": "salary_mid",
+    "name": "Salary — midpoint",
+    "expression": "salary_min + salary_gap / 2",
+    "description": "ToRate!L",
+    "sortOrder": 9
+   },
+   {
+    "code": "salary_max",
+    "name": "Salary — maximum",
+    "expression": "salary_mid + salary_gap / 2",
+    "description": "ToRate!M",
+    "sortOrder": 10
+   }
+  ],
+  "gradeBoundaries": [],
+  "salaryRanges": []
+ }
+}

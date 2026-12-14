@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Theme variables. The values below are the default theme; the root layout overrides the
+  --color-* and --on-* variables with the branding saved in the database (Admin → Branding).
+  Components never use fixed brand colours — they read these variables.
+*/
+:root {
+  --color-primary: #2a5bd0;
+  --color-secondary: #2a78d6;
+  --color-accent: #eb6834;
+  --color-background: #f8fafc;
+  --color-sidebar: #172a5c;
+  --color-header: #ffffff;
+  --color-button: #2a5bd0;
+  /* text colours chosen for contrast against the surfaces above */
+  --on-primary: #ffffff;
+  --on-sidebar: #ffffff;
+  --on-header: #0f172a;
+  --on-button: #ffffff;
+
+  /* shades derived from the primary colour (used by the Tailwind "brand" palette) */
+  --brand-50: color-mix(in srgb, var(--color-primary) 8%, white);
+  --brand-100: color-mix(in srgb, var(--color-primary) 16%, white);
+  --brand-500: color-mix(in srgb, var(--color-primary) 86%, white);
+  --brand-600: var(--color-primary);
+  --brand-700: color-mix(in srgb, var(--color-primary) 80%, black);
+  --brand-900: var(--color-sidebar);
+
+  /* chart series */
+  --series-1: var(--color-secondary);
+  --series-2: var(--color-accent);
+  --grid: #e5e7eb;
+}
+
+body { @apply text-slate-900 antialiased; background: var(--color-background); }
+
+@layer components {
+  .input { @apply w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:bg-slate-100 disabled:text-slate-500; }
+  .label { @apply mb-1 block text-xs font-medium text-slate-600; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { border-color: var(--color-button); background: var(--color-button); color: var(--on-button); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--color-button) 85%, black); }
+  .btn-danger { @apply border-red-300 text-red-700 hover:bg-red-50; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
+  .tbl { @apply w-full text-sm; }
+  .tbl th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .tbl td { @apply border-b border-slate-100 px-3 py-2 align-middle; }
+  .tbl tbody tr:hover td { @apply bg-slate-50/70; }
+  .num { @apply text-right tabular-nums; }
+  .tbl th.num { @apply text-right; }
+
+  /* branded surfaces: background from the theme, text colour chosen for contrast */
+  .app-sidebar { background: var(--color-sidebar); color: var(--on-sidebar); }
+  .app-sidebar .side-rule { border-color: color-mix(in srgb, var(--on-sidebar) 14%, transparent); }
+  .app-sidebar .side-muted { opacity: 0.62; }
+  .side-link { @apply block rounded-md px-2 py-1.5 text-sm; opacity: 0.82; }
+  .side-link:hover { opacity: 1; background: color-mix(in srgb, var(--on-sidebar) 8%, transparent); }
+  .side-link-active { @apply font-medium; opacity: 1; background: color-mix(in srgb, var(--on-sidebar) 15%, transparent); }
+  .app-header { background: var(--color-header); color: var(--on-header); border-color: color-mix(in srgb, var(--on-header) 14%, transparent); }
+  .app-header .head-muted { opacity: 0.7; }
+  .on-primary { color: var(--on-primary); }
+  /* a logo keeps its proportions inside the box it is given */
+  .brand-logo { @apply object-contain; max-width: 100%; height: auto; width: auto; }
+  /* a plate behind a logo whose own tone would vanish on the surface it sits on */
+  .logo-plate { @apply inline-flex max-w-full items-center justify-center rounded-lg px-2.5 py-1.5; }
+  .logo-plate-sm { @apply rounded-md px-1 py-0.5; }
+  .logo-plate-light { background: #ffffff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); }
+  .logo-plate-dark { background: #1f2933; }
+}
+
+/* src/components/nav-progress.tsx: a link was clicked and its page is loading (an indicator, not a speed-up) */
+.nav-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--brand-600), transparent);
+  background-size: 50% 100%; background-repeat: no-repeat;
+  animation: nav-progress 1s ease-in-out infinite;
+}
+@keyframes nav-progress { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+@media (prefers-reduced-motion: reduce) { .nav-progress { animation: none; background: var(--brand-600); opacity: 0.6; } }

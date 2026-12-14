@@ -1,0 +1,36 @@
+// The icon set offered in Menu and Module Management. Each is a 24×24 stroke path; an
+// administrator chooses a name from this list — no markup is ever taken from configuration.
+
+export const ICONS: Record<string, string> = {
+  dot: 'M12 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  layers: 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
+  briefcase: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18',
+  clipboard: 'M8 4h8v3H8zM6 5H4v16h16V5h-2M8 12h8M8 16h5',
+  award: 'M12 3a6 6 0 1 0 0 12a6 6 0 1 0 0-12M8.5 14L7 21l5-3 5 3-1.5-7',
+  sitemap: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',
+  stairs: 'M3 21h5v-5h5v-5h5V6h3',
+  wallet: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3zM3 7V5a1 1 0 0 1 1-1h12M16 13h2',
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  pie: 'M12 3v9h9a9 9 0 1 1-9-9M15 3.5A9 9 0 0 1 20.5 9H15z',
+  flask: 'M9 3h6M10 3v6L4 20h16L14 9V3M7 15h10',
+  report: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+  target: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M12 12h.01',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.200 9.5l6.1-.9z',
+  users: 'M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 3.500a4 4 0 0 1 0 7.500M22 21v-2a5 5 0 0 0-3-4.600',
+  user: 'M12 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2',
+  shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',
+  lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  layout: 'M3 4h18v16H3zM3 9h18M9 9v11',
+  database: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6',
+  flow: 'M5 3h5v5H5zM14 16h5v5h-5zM7.500 8v5a3 3 0 0 0 3 3H14',
+  box: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500',
+  palette: 'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500 1-2 2.500-2H18a3 3 0 0 0 3-3c0-6-4-11-9-11M7.500 12h.01M9.500 7.500h.01M14.500 7.500h.01',
+  history: 'M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5M12 7v5l3 2',
+  settings: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6M19 12l2-1-2-3.500-2 .500-1.500-1 .0-2h-4l-.500 2L9.500 7.500l-2-.500L5.500 10.500l1.500 1.500-1.500 1.500 2 3.500 2-.500 1.500 1 .500 2h4l.0-2 1.500-1 2 .500 2-3.500z',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  check: 'M4 12l5 5L20 6',
+  folder: 'M3 6h6l2 2h10v11H3z',
+};
+export const ICON_NAMES = Object.keys(ICONS);

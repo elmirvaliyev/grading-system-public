@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dərəcələndirmə və HR Sistemi — {{title}}</title>
+<style>
+/* Rənglər sistemin hazırkı brendinqinə uyğundur. Brendinq dəyişsə, yalnız bu 4 dəyişəni dəyişmək kifayətdir. */
+:root{
+  --brand:#a22a2c; --brand-soft:#f8ecec; --side:#363b3f; --side-text:#e8eaec;
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1c2227; --muted:#5d6872; --line:#dfe3e8;
+  --ok:#17794a; --ok-bg:#e8f6ee; --warn:#8a5a00; --warn-bg:#fff6dd; --bad:#a3262a; --bad-bg:#fdecec; --info:#1d5fa8; --info-bg:#e9f2fc;
+  --mark:#e11d48; --radius:12px; --toc:300px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--brand)}
+h1,h2,h3,h4{line-height:1.25;text-wrap:balance;margin:0}
+p{margin:.6em 0}
+code,kbd{font:.9em Consolas,"Cascadia Mono",Menlo,monospace;background:#eef0f3;border:1px solid var(--line);border-radius:5px;padding:.05em .35em}
+kbd{background:#fff;box-shadow:0 1px 0 var(--line)}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto 0;height:60px;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 18px}
+.top .logo{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.top .ttl{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.2}
+.top .sp{flex:1}
+.top button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.top button:hover{border-color:var(--brand);color:var(--brand)}
+#menuBtn{display:none}
+.progress{position:fixed;top:60px;left:0;right:0;height:3px;z-index:51;background:transparent}
+.progress i{display:block;height:100%;width:0;background:var(--brand);transition:width .1s}
+
+/* layout */
+.toc{position:fixed;top:63px;bottom:0;left:0;width:var(--toc);background:var(--side);color:var(--side-text);overflow-y:auto;padding:14px 10px 30px;z-index:40}
+.toc input{width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid #555c62;background:#2b2f33;color:#fff;margin-bottom:10px}
+.toc input::placeholder{color:#a9b0b6}
+.toc .grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#aab1b8;margin:14px 8px 4px}
+.toc a{display:flex;gap:8px;align-items:baseline;color:var(--side-text);text-decoration:none;font-size:14px;line-height:1.35;padding:6px 8px;border-radius:7px}
+.toc a .n{flex:none;width:22px;color:#aab1b8;font-variant-numeric:tabular-nums;font-size:12px}
+.toc a:hover{background:#454b50}
+.toc a.on{background:var(--brand);color:#fff}
+.toc a.on .n{color:#fff}
+.toc .none{font-size:13px;color:#aab1b8;padding:8px}
+main{margin-left:var(--toc);padding:84px 28px 80px}
+.wrap{max-width:1020px;margin:0 auto}
+
+/* hero */
+.hero{background:linear-gradient(135deg,var(--side),#22262a);color:#fff;border-radius:var(--radius);padding:34px 34px 30px;margin-bottom:26px}
+.hero h1{font-size:34px;letter-spacing:-.01em}
+.hero p{color:#d5d9dd;max-width:62ch}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero .chips span{border:1px solid #6a7178;border-radius:999px;padding:3px 12px;font-size:13px}
+
+/* sections */
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 30px 24px;margin-bottom:22px}
+.sec>header{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.sec .num{flex:none;width:42px;height:42px;border-radius:11px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.sec h2{font-size:25px}
+.sec h3{font-size:18.5px;margin:26px 0 8px;padding-top:4px}
+.sec h4{font-size:16px;margin:18px 0 6px}
+.lead{color:var(--muted);font-size:17px;max-width:72ch}
+.who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+.role{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;border:1px solid;white-space:nowrap}
+.role.a{color:#8b1f22;background:#fdeeee;border-color:#f0c6c7}
+.role.h{color:#1d5fa8;background:#e9f2fc;border-color:#bcd6f3}
+.role.s{color:#7a5200;background:#fff6dd;border-color:#ecd69a}
+.role.v{color:#3d4852;background:#eef0f3;border-color:#d2d7dd}
+.role.x{opacity:.45;text-decoration:line-through}
+
+/* figures */
+figure.shot{margin:16px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(20,30,40,.06)}
+figure.shot img{display:block;width:100%;height:auto;cursor:zoom-in}
+figure.shot.narrow{max-width:520px}
+figure.shot.mid{max-width:760px}
+figure.shot figcaption{font-size:13.5px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);background:#fafbfc}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ol.legend{list-style:none;margin:8px 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 18px;counter-reset:lg}
+ol.legend li{counter-increment:lg;position:relative;padding-left:34px;font-size:15px}
+ol.legend li::before{content:counter(lg);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#fff;font:700 13px/24px system-ui,Arial;text-align:center}
+
+/* steps */
+ol.steps{list-style:none;margin:12px 0;padding:0;counter-reset:st}
+ol.steps>li{counter-increment:st;position:relative;padding:0 0 14px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.steps>li:last-child{border-left-color:transparent;padding-bottom:2px}
+ol.steps>li::before{content:counter(st);position:absolute;left:-17px;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font:700 15px/32px system-ui,Arial;text-align:center}
+ol.steps>li b:first-child{display:block}
+
+/* callouts */
+.note{border-radius:10px;padding:12px 16px 12px 46px;margin:14px 0;position:relative;border:1px solid}
+.note::before{position:absolute;left:14px;top:11px;font-size:19px}
+.note b:first-child{display:block}
+.note.tip{background:var(--ok-bg);border-color:#bfe3cf;color:#12402a}.note.tip::before{content:"💡"}
+.note.info{background:var(--info-bg);border-color:#bcd6f3;color:#143a66}.note.info::before{content:"ℹ️"}
+.note.warn{background:var(--warn-bg);border-color:#ecd69a;color:#5c3d00}.note.warn::before{content:"⚠️"}
+.note.bad{background:var(--bad-bg);border-color:#f0c6c7;color:#6d1518}.note.bad::before{content:"⛔"}
+.note.check{background:#f3f0fb;border-color:#d5cbef;color:#35276b}.note.check::before{content:"✅"}
+.banner{background:var(--warn-bg);border:2px solid #e2b93b;border-radius:10px;padding:14px 18px;font-weight:650;font-size:18px;text-align:center;color:#5c3d00;margin:16px 0}
+
+/* flow diagrams */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.flow>span{flex:1 1 110px;background:var(--brand-soft);border:1px solid #ecc9ca;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14.5px;text-align:center;position:relative;display:grid;place-items:center}
+.flow>span small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.flow>span:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--brand);font-weight:700;z-index:1;background:var(--card);border-radius:50%;width:18px;line-height:18px;font-size:14px}
+.flow.v{flex-direction:column;max-width:420px}
+.flow.v>span{flex:none}
+.flow.v>span:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}
+.tree{font:14.5px/1.7 Consolas,"Cascadia Mono",monospace;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:12px 16px;white-space:pre;overflow-x:auto}
+.tree b{color:var(--brand)}
+
+/* tables */
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f3f5f7;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}.p{color:var(--warn);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.cardx{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fafbfc}
+.cardx h4{margin:0 0 4px;font-size:15.5px}
+.cardx p{margin:0;font-size:14.5px;color:var(--muted)}
+dl.fields{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:0;margin:12px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+dl.fields dt,dl.fields dd{margin:0;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
+dl.fields dt{background:#f3f5f7;font-weight:600}
+dl.fields dt:last-of-type,dl.fields dd:last-of-type{border-bottom:0}
+details.more{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:#fafbfc}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+details.more>summary::before{content:"▸ ";color:var(--brand)}
+details.more[open]>summary::before{content:"▾ "}
+details.more>div{padding:0 14px 12px}
+.prob{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.prob>summary{cursor:pointer;padding:11px 14px;font-weight:650;background:#fafbfc;list-style:none}
+.prob>summary::before{content:"❓ "}
+.prob>div{padding:4px 16px 12px}
+.prob dt{font-weight:650;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:8px}
+.prob dd{margin:2px 0 0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.nav a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink);background:#fff;max-width:48%}
+.nav a:hover{border-color:var(--brand);color:var(--brand)}
+.quick{border:2px solid var(--brand);border-radius:var(--radius);padding:18px 20px;margin:14px 0;background:#fff}
+.quick h3{margin-top:0}
+ul.ticks{list-style:none;padding:0;margin:10px 0}
+ul.ticks li{padding-left:28px;position:relative;margin:5px 0}
+ul.ticks li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+ul.ticks.no li::before{content:"✗";color:var(--bad)}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(15,18,22,.9);z-index:100;display:none;overflow:auto;padding:24px;cursor:zoom-out;text-align:center}
+#lb.on{display:block}
+#lb img{max-width:none;width:min(1920px,96vw);height:auto;border-radius:8px;background:#fff}
+
+@media (max-width:1000px){
+  :root{--toc:280px}
+  #menuBtn{display:inline-block}
+  .toc{transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.3)}
+  body.open .toc{transform:none}
+  main{margin-left:0;padding:80px 14px 60px}
+  section.sec{padding:20px 16px}
+  .pair{grid-template-columns:1fr}
+  .hero{padding:24px 20px}.hero h1{font-size:27px}
+  .top .ttl small{display:none}
+  dl.fields{grid-template-columns:1fr}
+  dl.fields dt{border-bottom:0;padding-bottom:2px}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;font-size:11pt}
+  .top,.toc,.progress,.nav,#lb,#printBtn{display:none!important}
+  main{margin:0;padding:0}
+  .wrap{max-width:none}
+  section.sec{border:0;padding:0 0 8mm;margin:0;break-before:page}
+  section.sec:first-of-type{break-before:auto}
+  .hero{background:#fff;color:#000;border:2px solid #000}.hero p{color:#222}.hero .chips span{border-color:#666}
+  figure.shot{break-inside:avoid;box-shadow:none}
+  figure.shot img{max-height:150mm;width:auto;max-width:100%;margin:0 auto}
+  .note,.cardx,.quick,.prob,tr,ol.steps>li{break-inside:avoid}
+  h3,h4{break-after:avoid}
+  details>*{display:block!important}
+  .tw{overflow:visible;border:0}table{min-width:0;font-size:9.5pt}
+  a{color:inherit;text-decoration:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <button id="menuBtn" aria-label="Mündəricat">☰</button>
+  <div class="logo">N</div>
+  <div class="ttl">Dərəcələndirmə və HR Sistemi<small>{{subtitle}}</small></div>
+  <div class="sp"></div>
+  <button id="printBtn" onclick="window.print()">🖨 Çap et</button>
+</div>
+<div class="progress"><i id="bar"></i></div>
+<nav class="toc" id="toc" aria-label="Mündəricat"><input id="q" type="search" placeholder="Bölmələrdə axtar…" aria-label="Bölmələrdə axtar"><div id="tocList"></div></nav>
+
+<main><div class="wrap">
+
+<div class="hero">
+  <h1>{{title}}</h1>
+  <p>Vəzifələrin qiymətləndirilməsi, dərəcələndirmə, əmək haqqı strukturu və büdcə təhlili sistemindən necə istifadə etmək barədə addım-addım, şəkilli bələdçi. Təlimat sistemin real ekranları əsasında hazırlanıb.<!--admin--> Bu, Administrator üçün tam versiyadır.<!--/admin--></p>
+  <div class="chips"><span>Şirkət administratoru</span><span>HR istifadəçisi</span><span>Struktur rəhbəri</span><span>Baxış hüququ (Viewer)</span></div>
+</div>
+
+<div class="note info"><b>Təlimatı necə oxumalı</b>Soldakı mündəricatdan bölməni seçin və ya axtarış xanasına söz yazın. Şəkillərin üzərinə kliklədikdə onlar böyüyür. Şəkillərdəki qırmızı rəqəmlər (①, ② …) şəklin altındakı izahlara uyğundur. Ekran şəkilləri uydurma (demo) şirkətin məlumatları ilə çəkilib; sizin ekranınızdakı adlar və rəqəmlər fərqli olacaq.<!--general--> Bu versiyada məbləğlər (əmək haqqı, əmək haqqı fondu, büdcə) qəsdən bulanıq göstərilir.<!--/general--></div>
+
+<!-- ═══════════ 1 ═══════════ -->
+<section class="sec" id="sistem" data-grp="Başlanğıc" data-title="Sistem haqqında">
+<header><div class="num">{{#}}</div><h2>Sistem haqqında</h2></header>
+<p class="lead">Sistem şirkətdəki hər vəzifəni vahid metodologiya ilə qiymətləndirir, ona bal və dərəcə (grade) verir, dərəcəyə uyğun əmək haqqı diapazonunu və bunun əmək haqqı fonduna təsirini göstərir.</p>
+
+<h3>Nə üçün istifadə olunur</h3>
+<ul class="ticks">
+  <li>Vəzifələrin obyektiv, eyni qaydalarla qiymətləndirilməsi</li>
+  <li>Hər vəzifənin dərəcəsinin (0–20) və əmək haqqı diapazonunun (minimum · orta · maksimum) müəyyən edilməsi</li>
+  <li>Strukturlar üzrə əmək haqqı fondunun cari vəziyyətlə müqayisəsi</li>
+  <li>Metodologiya dəyişikliklərinin əvvəlcədən sınaqdan keçirilməsi (What-If)</li>
+  <li>Hər dəyişikliyin kim tərəfindən, nə vaxt edildiyinin izlənməsi (Audit jurnalı)</li>
+</ul>
+
+<h3>İşin ümumi axını</h3>
+<div class="flow">
+  <span>Vəzifə<small>əsas məlumatlar</small></span>
+  <span>Qiymətləndirmə<small>suallara cavab</small></span>
+  <span>Göstəricilər<small>çəki × əmsal</small></span>
+  <span>Bal<small>100-dən</small></span>
+  <span>Dərəcə<small>0–20</small></span>
+  <span>Əmək haqqı diapazonu<small>min · orta · maks</small></span>
+  <span>Büdcə təsiri<small>struktur üzrə</small></span>
+</div>
+
+<h3>Dərəcələndirmə məntiqi qısaca</h3>
+<p>Hər vəzifə üçün qiymətləndirici bir neçə göstərici üzrə cavab seçir. Hər cavabın <b>əmsalı</b> (0-dan 1-dək), hər göstəricinin isə öz qrupunda <b>çəkisi</b> var. Göstəricinin balı = əmsal × çəki × qrupun balı. Bütün göstəricilərin cəmi vəzifənin <b>ümumi balını</b> (maksimum 100) verir.</p>
+<p>Aktiv modeldə üç əsas amil var:</p>
+<div class="cards">
+  <div class="cardx"><h4>Cavabdehlik — 35%</h4><p>Hesabatlılıq, cavabdehliyin növü, öhdəliyi və təsiri</p></div>
+  <div class="cardx"><h4>Kvalifikasiya tələbləri və kompetensiyalar — 50%</h4><p>Funksional səriştələr, bacarıqlar, təhsil və təcrübə</p></div>
+  <div class="cardx"><h4>Əmək şəraiti və ierarxiya faktoru — 15%</h4><p>İerarxiya, vəzifə kateqoriyası, biznesə təsir, əmək şəraiti</p></div>
+</div>
+<div class="note warn"><b>Dərəcə hədləri nisbidir</b>Aktiv modeldə dərəcənin başlanğıc balı düsturla hesablanır: <code>dərəcə ÷ 20 × ən yüksək bal</code>. “Ən yüksək bal” bütün aktiv vəzifələr arasındakı maksimumdur. Buna görə ən yüksək ballı vəzifənin balı dəyişəndə <b>bütün</b> dərəcə hədləri sürüşür və başqa vəzifələrin dərəcəsi də dəyişə bilər. Ətraflı: <a href="#derece">Dərəcə</a> bölməsi.</div>
+
+<h3>Əsas modullar</h3>
+<div class="tw"><table>
+<tr><th>Menyu bölməsi</th><th>İçində nə var</th></tr>
+<tr><td><b>Əsas panel</b></td><td>Ümumi göstəricilər və diaqramlar</td></tr>
+<tr><td><b>Əsas HR</b></td><td>Təşkilati struktur · Vəzifələr · İşçilər · Məlumat keyfiyyəti — bütün modulların ortaq məlumatları</td></tr>
+<tr><td><b>Dərəcələndirmə</b></td><td>Vəzifələrin qiymətləndirilməsi · Dərəcələndirmə nəticələri · Dərəcə strukturu · Əmək haqqı strukturu · Büdcə təhlili · Ssenari təhlili (What-If)</td></tr>
+<tr><td><b>Fəaliyyət</b> (nümunə modul)</td><td>Konfiqurasiya alətləri ilə qurulmuş nümunə “Fəaliyyətin idarə edilməsi” modulu</td></tr>
+<tr><td><b>Hesabatlar</b></td><td>Hesabatlar və Excel ixracı</td></tr>
+<tr><td><b>Məlumatların idxalı</b> (Administrator və HR)</td><td>Vəzifələrin, struktur vahidlərinin, işçi sayının və qiymətləndirmə cavablarının Excel-dən idxalı</td></tr>
+<tr><td><b>İdarəetmə</b> (yalnız Administrator)</td><td>Model versiyaları · İstifadəçilər və rollar · Girişin idarə edilməsi · Modulların idarə edilməsi · Menyunun idarə edilməsi · Səhifə qurucusu · Obyektlər və formalar · İş axınları · Brendinq / Görünüş · Audit jurnalı</td></tr>
+<tr><td><b>Tənzimləmələr</b></td><td>Dil, şifrənin dəyişdirilməsi; Administrator üçün təşkilatın adı və valyuta</td></tr>
+</table></div>
+</section>
+
+<!-- ═══════════ 2 ═══════════ -->
+<section class="sec" id="rollar" data-grp="Başlanğıc" data-title="Rollar və icazələr">
+<header><div class="num">{{#}}</div><h2>Rollar və icazələr</h2></header>
+<p class="lead">Şirkət daxilində dörd hazır rol var. Rol istifadəçiyə nə edə biləcəyini, struktur əhatəsi isə hansı məlumatı görə biləcəyini müəyyən edir.</p>
+<div class="note info"><b>İki fərqli “administrator”</b><b>Şirkət administratoru</b> şirkətin öz daxilindəki ən yüksək roldur və bu təlimatda qısaca “Administrator” adlanır. <b>Sistem sahibi</b> (Platform Owner) isə şirkət rolu deyil — sistemi təqdim edən tərəfin hesabıdır: şirkətləri, lisenziyaları və lisenziyalı istifadəçi hesablarını yalnız o yaradır. Sistem sahibi şirkətin məlumatlarını görmür.</div>
+
+<div class="cards">
+  <div class="cardx"><h4><span class="role a">Şirkət administratoru</span></h4><p>Şirkət daxilində hər şey: vəzifələr, qiymətləndirmə, model və qaydalar, mövcud istifadəçilərin rolları və icazələri, menyu, səhifələr, brendinq, audit jurnalı. Yeni istifadəçi hesabı yarada bilmir.</p></div>
+  <div class="cardx"><h4><span class="role h">HR istifadəçisi</span></h4><p>Gündəlik iş: vəzifə və struktur əlavə/redaktə, qiymətləndirmə, Excel idxalı və ixracı, What-If. Admin panelinə girişi yoxdur.</p></div>
+  <div class="cardx"><h4><span class="role s">Struktur rəhbəri</span></h4><p>Yalnız baxış və yalnız ona təyin edilmiş struktur vahidi (istəyə görə alt vahidləri ilə). Başqa strukturların məlumatı ona göstərilmir.</p></div>
+  <div class="cardx"><h4><span class="role v">Baxış hüququ (Viewer)</span></h4><p>Bütün təşkilat üzrə yalnız oxumaq və ixrac. Heç nəyi dəyişə və saxlaya bilməz.</p></div>
+</div>
+
+<h3>Struktur rəhbəri nəyi görür</h3>
+<p>Məsələn, istifadəçiyə “Maliyyə Departamenti” alt vahidləri ilə birlikdə təyin edilibsə, o yalnız aşağıdakı ağacı görür:</p>
+<div class="tree"><b>Maliyyə Departamenti</b>
+ ├─ Büdcə və hesabatlılıq şöbəsi
+ ├─ ERP şöbəsi
+ ├─ Hüquq şöbəsi
+ ├─ İT şöbəsi
+ ├─ Mühasibatlıq şöbəsi
+ ├─ Təftiş şöbəsi
+ └─ Xəzinədarlıq şöbəsi</div>
+<p>Əsas paneldəki rəqəmlər, vəzifə siyahıları, nəticələr, büdcə və Excel ixracları da yalnız bu vahidlərin məlumatı ilə hesablanır. Bu məhdudiyyət serverdə tətbiq olunur: başqa strukturun vəzifəsinin ünvanını brauzerə əl ilə yazsa belə, səhifə açılmır.</p>
+
+<h3>İcazələrin müqayisəsi</h3>
+<div class="tw"><table>
+<tr><th>Funksiya</th><th class="c">Administrator</th><th class="c">HR</th><th class="c">Struktur rəhbəri</th><th class="c">Viewer</th></tr>
+<tr><td>Əsas panel, siyahılar, nəticələrə baxış</td><td class="c y">✓</td><td class="c y">✓</td><td class="c p">yalnız öz strukturu</td><td class="c y">✓</td></tr>
+<tr><td>Hesablama təfərrüatına baxış</td><td class="c y">✓</td><td class="c y">✓</td><td class="c p">yalnız öz strukturu</td><td class="c y">✓</td></tr>
+<tr><td>Vəzifə əlavə / redaktə / deaktiv / sil</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Struktur vahidi əlavə / redaktə / deaktiv / sil</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Qiymətləndirməni yadda saxlamaq</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Nəticəyə ön baxış (saxlamadan)</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c y">✓</td></tr>
+<tr><td>Ssenari təhlili (What-If) və model müqayisəsi</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c y">✓</td></tr>
+<tr><td>Excel-ə ixrac</td><td class="c y">✓</td><td class="c y">✓</td><td class="c p">yalnız öz strukturu</td><td class="c y">✓</td></tr>
+<tr><td>Excel-dən idxal</td><td class="c y">✓</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Admin paneli, model və qaydaların dəyişdirilməsi</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Yeni istifadəçi hesabı yaratmaq, lisenziyanı artırmaq</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Mövcud istifadəçilər: rol, struktur, icazələr, aktiv / deaktiv</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Menyu, səhifə qurucusu, modullar, obyektlər</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Brendinq / Görünüş</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Audit jurnalı</td><td class="c y">✓</td><td class="c n">✗</td><td class="c n">✗</td><td class="c n">✗</td></tr>
+<tr><td>Öz dilini və şifrəsini dəyişmək</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+</table></div>
+<p>Yeni istifadəçi hesabını şirkət rollarından heç biri yarada bilmir — bunu yalnız <b>Sistem sahibi</b> edir (lisenziyalı istifadəçi sayı daxilində).</p>
+<div class="note info"><b>Cədvəl standart vəziyyəti göstərir</b>Administrator “Girişin idarə edilməsi” ekranında modul, səhifə və obyekt üzrə icazələri rola və ya konkret istifadəçiyə görə daralda və ya genişləndirə bilər (bax: <a href="#giris">Girişin idarə edilməsi</a>). Lakin rolun <b>icazə səviyyəsi</b> yuxarı həddir: məsələn, Baxış səviyyəli rola “Redaktə et” icazəsi versəniz də, o, dərəcələndirmə ekranlarında heç nəyi dəyişə bilməz.</div>
+</section>
+
+<!-- ═══════════ 3 ═══════════ -->
+<section class="sec" id="giris-sehifesi" data-grp="Başlanğıc" data-title="Sistemə giriş və çıxış">
+<header><div class="num">{{#}}</div><h2>Sistemə giriş və çıxış</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role s">Struktur rəhbəri</span><span class="role v">Viewer</span></p>
+<p>Brauzerdə sistemin ünvanını açın (sistemi quraşdıran şəxs ünvanı sizə verəcək; yerli quraşdırmada adətən <code>http://localhost:3000</code>). Giriş səhifəsi açılır.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/01-login.png" alt="Giriş səhifəsi"><figcaption>Giriş səhifəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>E-poçt</b> — hesabınızın e-poçt ünvanı (hesabı sistem təminatçısı yaradır)</li>
+  <li><b>Şifrə</b> — şəxsi şifrəniz (yazarkən nöqtələrlə gizlədilir)</li>
+  <li><b>Daxil ol</b> — sistemə giriş düyməsi</li>
+  <li><b>AZ | EN</b> — giriş səhifəsinin dili</li>
+</ol>
+<ol class="steps">
+  <li><b>E-poçtu yazın</b>Böyük-kiçik hərf fərqi yoxdur, lakin ünvan tam yazılmalıdır.</li>
+  <li><b>Şifrəni yazın</b>Şifrəni heç kimə verməyin və başqasının hesabı ilə işləməyin — audit jurnalında hər əməliyyat hesabın adına yazılır.</li>
+  <li><b>“Daxil ol” düyməsini basın</b>Məlumat düzgündürsə, Əsas panel açılır.</li>
+</ol>
+
+<h3>Yanlış e-poçt və ya şifrə</h3>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/02-login-error.png" alt="Yanlış giriş"><figcaption>Giriş alınmadıqda görünən xəbərdarlıq</figcaption></figure>
+<ol class="legend"><li>“E-poçt və ya şifrə yanlışdır.” — sistem təhlükəsizlik üçün hansının səhv olduğunu bildirmir</li></ol>
+<p>Deaktiv edilmiş istifadəçi də daxil ola bilmir. Şifrəni unutmusunuzsa, şirkət administratoruna müraciət edin: o, “İstifadəçilər və giriş” ekranında sizə yeni şifrə təyin edə bilər. Şirkətin girişi dayandırılıbsa, “Şirkətinizin girişi dayandırılıb” xəbərdarlığı çıxır — bu halda sistem təminatçısı ilə əlaqə saxlanılmalıdır.</p>
+
+<h3>Şifrəni dəyişmək</h3>
+<p>Menyudan <b>Tənzimləmələr</b> → <b>Şifrəmi dəyiş</b>. Cari şifrəni və yeni şifrəni (ən azı 8 simvol) yazıb <b>Şifrəni dəyiş</b> düyməsini basın.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/08-settings.png" alt="Tənzimləmələr"><figcaption>Tənzimləmələr səhifəsi (Administrator görünüşü)</figcaption></figure>
+<ol class="legend">
+  <li><b>Dil</b> — interfeys dili</li>
+  <li><b>Şifrəmi dəyiş</b> — hər istifadəçi öz şifrəsini dəyişə bilər</li>
+  <li><b>Sistem</b> — təşkilatın adı və valyuta işarəsi (yalnız Administrator)</li>
+</ol>
+
+<h3>Çıxış</h3>
+<p>Yan panelin ən aşağısında adınızın altında <b>Çıxış</b> yazısına klikləyin. Ümumi kompüterdə işi bitirdikdə mütləq çıxın.</p>
+<div class="note warn"><b>İlk girişdən sonra</b>Sizə verilən ilkin şifrəni dərhal dəyişin. Təlimatda heç bir şifrə göstərilmir və göstərilməməlidir.</div>
+</section>
+
+<!-- ═══════════ 4 ═══════════ -->
+<section class="sec" id="dil" data-grp="Başlanğıc" data-title="Dil seçimi (AZ | EN)">
+<header><div class="num">{{#}}</div><h2>Dil seçimi (AZ | EN)</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role s">Struktur rəhbəri</span><span class="role v">Viewer</span></p>
+<p>Dil dəyişdiricisi hər səhifənin yuxarı sağ küncündə, həmçinin giriş səhifəsində və Tənzimləmələrdə yerləşir.</p>
+<div class="pair">
+  <figure class="shot"><img loading="lazy" src="{{shots}}/04-language-az.png" alt="AZ"><figcaption>Azərbaycan dili seçilib</figcaption></figure>
+  <figure class="shot"><img loading="lazy" src="{{shots}}/05-language-en.png" alt="EN"><figcaption>İngilis dili seçilib</figcaption></figure>
+</div>
+<ol class="legend"><li><b>AZ | EN</b> — aktiv dilin altından xətt çəkilir; digərinə klikləyin</li></ol>
+<ul class="ticks">
+  <li>Seçim <b>profilinizdə saxlanılır</b>: növbəti girişdə və başqa kompüterdə də eyni dil açılır.</li>
+  <li>Menyu, düymələr, cədvəl başlıqları, xəbərdarlıqlar və ixrac düymələri seçilmiş dildə göstərilir.</li>
+  <li>Amil, göstərici, variant, parametr və rolların adları iki dildə saxlanıla bilər (Ad AZ / Ad EN). Tərcümə daxil edilməyibsə, əsas ad göstərilir.</li>
+  <li>Dil <b>hesablamaya təsir etmir</b>: bal, dərəcə, əmək haqqı və büdcə rəqəmləri hər iki dildə eynidir.</li>
+</ul>
+</section>
+
+<!-- ═══════════ 5 ═══════════ -->
+<section class="sec" id="menyu" data-grp="Başlanğıc" data-title="Yan panel və menyu">
+<header><div class="num">{{#}}</div><h2>Yan panel və menyu</h2></header>
+<p class="who">Kim istifadə edir: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role s">Struktur rəhbəri</span><span class="role v">Viewer</span></p>
+<p>Sol tərəfdəki yan panel bütün səhifələrə keçid verir. O, iki rejimdə işləyir: <b>açıq</b> (ikon + ad) və <b>yığılmış</b> (yalnız ikonlar).</p>
+<div class="pair">
+  <figure class="shot"><img loading="lazy" src="{{shots}}/06-sidebar-expanded.png" alt="Açıq yan panel"><figcaption>Açıq yan panel</figcaption></figure>
+  <figure class="shot"><img loading="lazy" src="{{shots}}/07-sidebar-collapsed.png" alt="Yığılmış yan panel"><figcaption>Yığılmış yan panel</figcaption></figure>
+</div>
+<h4>Açıq panel</h4>
+<ol class="legend">
+  <li>Loqo və təşkilatın adı — klikləyəndə Əsas panel açılır</li>
+  <li><b>Bölmə</b> (açılan siyahı) — klikləyəndə içindəki bəndlər açılır və ya bağlanır; sağdakı ox vəziyyəti göstərir</li>
+  <li><b>Menyu bəndi</b> — səhifəni açır; hazırda açıq olan səhifə vurğulanır</li>
+  <li>Bağlı bölmə — ox sağa baxır</li>
+  <li><b>Yan paneli yığ</b> — paneli ikonlar rejiminə keçirir</li>
+  <li><b>Çıxış</b> — sistemdən çıxış; yuxarısında adınız və rolunuz yazılır</li>
+</ol>
+<h4>Yığılmış panel</h4>
+<ol class="legend">
+  <li>Yalnız ikon görünür; siçanı ikonun üzərinə gətirdikdə bəndin adı ipucu kimi çıxır</li>
+  <li>Ən aşağıdakı ox düyməsi paneli yenidən açır</li>
+  <li>Yığılmış rejimdə loqo və təşkilatın adı yuxarı zolaqda göstərilir</li>
+</ol>
+<ul class="ticks">
+  <li>Panelin açıq/yığılmış vəziyyəti və hansı bölmələrin açıq olduğu <b>sizin hesabınızda yadda saxlanılır</b> — səhifə dəyişəndə və yenidən daxil olanda eyni qalır.</li>
+  <li>Hər istifadəçi <b>yalnız icazəsi olan bəndləri</b> görür. Bölmənin heç bir bəndinə icazəniz yoxdursa, bölmə ümumiyyətlə göstərilmir. Məsələn, “İdarəetmə” bölməsini yalnız Administrator, “Məlumatların idxalı” bəndini isə yalnız Administrator və HR görür.</li>
+</ul>
+<div class="note info"><b>Menyu təhlükəsizlik deyil</b>Menyuda bəndin gizlədilməsi yalnız rahatlıq üçündür. Hər səhifə və hər əməliyyat icazəni ayrıca serverdə yoxlayır. İcazəniz olmayan səhifənin ünvanını əl ilə yazsanız, Əsas panelə qaytarılırsınız və “Rolunuzun bu səhifəyə girişi yoxdur.” xəbərdarlığı görünür.</div>
+</section>
+
+<!-- ═══════════ 6 ═══════════ -->
+<section class="sec" id="panel" data-grp="Gündəlik iş" data-title="Əsas panel (Dashboard)">
+<header><div class="num">{{#}}</div><h2>Əsas panel (Dashboard)</h2></header>
+<p class="who">Kim görür: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — yalnız öz strukturu</span></p>
+<p>Girişdən sonra açılan ilk səhifədir. Bütün rəqəmlər <b>aktiv model</b> ilə saxlanılmış qiymətləndirmələrdən götürülür.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/03-dashboard.png" alt="Əsas panel"><figcaption>Əsas panel</figcaption></figure>
+<ol class="legend">
+  <li>Göstərici kartları (aşağıdakı cədvələ baxın)</li>
+  <li><b>Dərəcələr üzrə vəzifələr</b> — hər dərəcədə neçə vəzifə olduğunu göstərən sütunlu diaqram</li>
+  <li><b>Dərəcələr üzrə əmək haqqı diapazonu</b> — hər dərəcə üçün minimumdan maksimuma sütun, ortası xətlə</li>
+  <li><b>Strukturlar üzrə büdcə təsiri</b> — hər struktur üçün cari fond (göy) və dərəcə ortası üzrə fond (narıncı)</li>
+  <li><b>Son dəyişdirilmiş qiymətləndirmələr</b> — vəzifənin adına klikləyəndə hesablama təfərrüatı açılır</li>
+  <li><b>Aktiv model</b> — hazırda hesablamada istifadə olunan model versiyasının adı (hər səhifədə görünür)</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Kart</th><th>Mənası</th><th>Mənbə</th></tr>
+<tr><td><b>Vəzifələr</b></td><td>Aktiv vəzifələrin sayı; altında ümumi işçi sayı</td><td>Vəzifələr siyahısı (“İşçi sayı” sahəsi)</td></tr>
+<tr><td><b>Qiymətləndirilib</b></td><td>Aktiv modellə qiymətləndirməsi olan vəzifələr</td><td>Saxlanılmış qiymətləndirmələr</td></tr>
+<tr><td><b>Yoxlanılmalıdır</b></td><td>Cavabı variant siyahısında olmayan vəzifələr (məsələn, variant sonradan deaktiv edildikdə). Bu cavablar 0 bal alır — qiymətləndirməni açıb düzəldin</td><td>Qiymətləndirmə cavabları</td></tr>
+<tr><td><b>Orta bal</b></td><td>Vəzifələrin orta balı; altında ən yüksək bal (dərəcə hədlərinin əsası)</td><td>Hesablanmış nəticələr</td></tr>
+<tr><td><b>Cari əmək haqqı fondu</b></td><td>Bütün vəzifələrin cari aylıq büdcəsinin cəmi</td><td>Vəzifənin “Cari aylıq büdcə” sahəsi</td></tr>
+<tr><td><b>Dərəcə ortası üzrə büdcə</b></td><td>Hər işçiyə dərəcəsinin orta əmək haqqı ödənilsə aylıq fond; cariyə nisbətən fərq %-lə</td><td>Əmək haqqı strukturu × işçi sayı</td></tr>
+</table></div>
+
+<h3>Struktur rəhbəri üçün</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/113-sm-dashboard.png" alt="Struktur rəhbərinin paneli"><figcaption>Struktur rəhbərinin Əsas paneli (nümunə: Maliyyə Departamenti)</figcaption></figure>
+<ol class="legend"><li><b>Giriş əhatəsi</b> zolağı — hansı struktur üzrə məlumat gördüyünüzü həmişə xatırladır</li></ol>
+<p>Bu rolda bütün kartlar və diaqramlar <b>yalnız icazə verilmiş strukturların</b> vəzifələri üzrə hesablanır (şəkildə yalnız Maliyyə Departamentinin vəzifələri sayılır). İstisna: dərəcə hədləri və əmək haqqı diapazonları bütün təşkilat üçün vahiddir, ona görə dəyişmir.</p>
+</section>

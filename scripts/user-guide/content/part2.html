@@ -1,0 +1,544 @@
+
+<!-- ═══════════ 7 ═══════════ -->
+<section class="sec" id="vezifeler" data-grp="Gündəlik iş" data-title="Vəzifələr">
+<header><div class="num">{{#}}</div><h2>Vəzifələr</h2></header>
+<p class="who">Baxış: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — öz strukturu</span> · Əlavə / redaktə / deaktiv / sil: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span></p>
+<p class="lead">Menyu: <b>Əsas HR → Vəzifələr</b>. Qiymətləndiriləcək hər vəzifə əvvəlcə burada yaradılır. Sistem işçiləri ayrı-ayrı saxlamır — hər vəzifə üçün <b>işçi sayı</b> və ümumi cari büdcə saxlanılır.</p>
+
+<figure class="shot"><img loading="lazy" src="{{shots}}/10-positions.png" alt="Vəzifələr siyahısı"><figcaption>Vəzifələr siyahısı (Administrator / HR görünüşü)</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni vəzifə forması</li>
+  <li><b>Axtar</b> — Pcode, vəzifə adı və ya iş ailəsi üzrə</li>
+  <li><b>Struktur</b> — yalnız seçilmiş 1-ci səviyyə struktura aid vəzifələr</li>
+  <li><b>Status</b> — Aktiv / Deaktiv / Hamısı</li>
+  <li><b>Filtrlə</b> — axtarış və filtrləri tətbiq edir</li>
+  <li><b>Redaktə et</b> — vəzifənin kartını açır</li>
+  <li><b>Deaktiv et</b> — vəzifəni dərəcələndirmədən çıxarır, tarixçəni saxlayır</li>
+  <li><b>Sil</b> — yalnız heç vaxt qiymətləndirilməmiş vəzifə üçün mümkündür</li>
+</ol>
+<p>Cədvəldə hər vəzifənin Pcode-u, strukturu, kateqoriyası, iş ailəsi, işçi sayı, cari büdcəsi, balı, dərəcəsi və statusu görünür. Vəzifənin adına klikləyəndə onun kartı açılır.</p>
+<div class="note info"><b>Sıralama</b>Vəzifələr siyahısında sütuna görə sıralama yoxdur — siyahı Excel-dəki sıra ilə göstərilir. Bala görə sıralama <a href="#neticeler">Dərəcələndirmə nəticələri</a> səhifəsində var.</div>
+
+<h3>Yeni vəzifə əlavə etmək</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/11-position-new.png" alt="Yeni vəzifə"><figcaption>“Yeni vəzifə” forması</figcaption></figure>
+<ol class="legend">
+  <li><b>Pcode (unikal)</b> — vəzifənin kodu; təkrarlana bilməz. Excel idxalı vəzifələri bu kodla tanıyır</li>
+  <li><b>Struktur 1–3 (ad və növ)</b> — vəzifənin yerləşdiyi struktur vahidləri (məs. Departament → Şöbə → Bölmə)</li>
+  <li><b>Vəzifə kateqoriyası (ballanır)</b> — bala təsir edir</li>
+  <li><b>İş ailəsi (ballanır)</b> — “Biznesə təsir” göstəricisinə təsir edir</li>
+  <li><b>İşçi sayı</b> — bu vəzifədə neçə nəfər çalışır (büdcə hesablanmasında istifadə olunur)</li>
+  <li><b>Yadda saxla</b> — vəzifəni yaradır</li>
+  <li><b>Ləğv et</b> — heç nə saxlamadan geri qayıdır</li>
+</ol>
+<dl class="fields">
+  <dt>Vəzifənin adı / Ətraflı ad</dt><dd>Siyahılarda və hesabatlarda görünən ad</dd>
+  <dt>Struktur növləri</dt><dd>“Departament”, “Şöbə”, “Bölmə” və s. Növ <b>“Strukturun ierarxiya dərəcəsi”</b> göstəricisinin balını müəyyən edir</dd>
+  <dt>Kateqoriya — 1-ci, 2-ci səviyyə</dt><dd>Təsnifat üçün; hesabatlarda istifadə olunur</dd>
+  <dt>Cari aylıq büdcə (bütün işçilər)</dt><dd>Bu vəzifədəki bütün işçilərin hazırkı aylıq əmək haqqı cəmi. Büdcə təhlilində “Cari” sütunudur</dd>
+  <dt>Bazar əmək haqqı — min / maks</dt><dd>İstəyə bağlı; nəticələrdə “Bazar ortası” kimi göstərilir</dd>
+</dl>
+<div class="note check"><b>Saxlamazdan əvvəl yoxlayın</b>Pcode düzgündürmü və təkrarlanmırmı · struktur adları mövcud vahidlərlə eyni yazılıbmı · “ballanır” yazılan iki sahə doldurulubmu · işçi sayı və cari büdcə eyni dövrə aiddirmi.</div>
+<div class="note tip"><b>Növbəti addım</b>Vəzifə yaradıldıqdan sonra onun kartında <b>Qiymətləndir</b> düyməsini basın. Qiymətləndirilməmiş vəzifənin balı və dərəcəsi olmur.</div>
+
+<h3>Vəzifəni redaktə etmək</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/12-position-edit.png" alt="Vəzifənin redaktəsi"><figcaption>Vəzifənin kartı</figcaption></figure>
+<ol class="legend">
+  <li><b>Qiymətləndir</b> — bu vəzifənin qiymətləndirmə formasına keçid</li>
+  <li><b>Yadda saxla</b> — dəyişiklikləri saxlayır</li>
+  <li><b>Deaktiv et</b></li>
+  <li><b>Sil</b></li>
+  <li><b>Qiymətləndirmə tarixçəsi</b> — vəzifənin hər model versiyası ilə aldığı bal, dərəcə və orta əmək haqqı</li>
+</ol>
+<div class="note warn"><b>Ballanan sahələri dəyişəndə</b>Struktur növü, vəzifə kateqoriyası və ya iş ailəsi dəyişdirildikdə sistem vəzifəni yenidən hesablayır. Bal dəyişə bilər; əgər bu vəzifə ən yüksək ballıdırsa, başqa vəzifələrin dərəcələri də dəyişə bilər.</div>
+
+<h3>“Sil” və “Deaktiv et” arasındakı fərq</h3>
+<div class="tw"><table>
+<tr><th></th><th>Deaktiv et</th><th>Sil</th></tr>
+<tr><td><b>Nə baş verir</b></td><td>Vəzifə aktiv siyahıdan və dərəcələndirmə toplusundan çıxır</td><td>Vəzifə bazadan tamamilə silinir</td></tr>
+<tr><td><b>Tarixçə</b></td><td>Saxlanılır (qiymətləndirmələr, audit)</td><td>Qalmır</td></tr>
+<tr><td><b>Geri qaytarmaq</b></td><td>Mümkündür: Status filtrində “Deaktiv” seçin → <b>Aktivləşdir</b></td><td>Mümkün deyil</td></tr>
+<tr><td><b>Nə vaxt mümkündür</b></td><td>Həmişə</td><td>Yalnız vəzifənin heç bir qiymətləndirməsi yoxdursa</td></tr>
+<tr><td><b>Nə vaxt istifadə etməli</b></td><td>Vəzifə ləğv olunub, amma tarixçəsi lazımdır</td><td>Səhvən yaradılmış, hələ qiymətləndirilməmiş vəzifə</td></tr>
+</table></div>
+<div class="pair">
+  <figure class="shot"><img loading="lazy" src="{{shots}}/13-position-deactivate-confirm.png" alt="Deaktiv təsdiqi"><figcaption>Deaktiv etmə təsdiqi</figcaption></figure>
+  <figure class="shot"><img loading="lazy" src="{{shots}}/14-position-delete-confirm.png" alt="Silmə təsdiqi"><figcaption>Silmə təsdiqi</figcaption></figure>
+</div>
+<p>Hər iki əməliyyat təsdiq pəncərəsi açır. Qırmızı düymə əməliyyatı icra edir, <b>Ləğv et</b> isə pəncərəni bağlayır. Qiymətləndirməsi olan vəzifəni silmək istəsəniz, sistem imtina edir və deaktiv etməyi təklif edir.</p>
+<div class="note warn"><b>Deaktiv etmə də nəticələrə təsir edir</b>Deaktiv vəzifə dərəcələndirmə toplusundan çıxır. Dərəcə hədləri ən yüksək bala bağlı olduğundan, ən yüksək ballı vəzifəni deaktiv etsəniz, digər vəzifələrin dərəcəsi dəyişə bilər.</div>
+<div class="note bad"><b>Tez-tez edilən səhvlər</b>Mövcud Pcode ilə ikinci vəzifə yaratmağa cəhd · struktur adını fərqli yazmaq (yeni, lazımsız struktur yaranır) · işçi sayını 0 saxlamaq (büdcədə görünmür) · tarixçəsi lazım olan vəzifəni silməyə çalışmaq.</div>
+</section>
+
+<!-- ═══════════ 8 ═══════════ -->
+<section class="sec" id="struktur" data-grp="Gündəlik iş" data-title="Təşkilati struktur">
+<header><div class="num">{{#}}</div><h2>Təşkilati struktur</h2></header>
+<p class="who">Baxış: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — öz strukturu</span> · Dəyişiklik: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span></p>
+<p class="lead">Menyu: <b>Əsas HR → Təşkilati struktur</b>. Struktur üç səviyyəyədək iyerarxiyadır: hər vahidin bir “yuxarı” vahidi ola bilər.</p>
+<div class="tree"><b>Səviyyə 1</b>  Maliyyə Departamenti            (Departament)
+<b>Səviyyə 2</b>   ├─ Mühasibatlıq şöbəsi           (Şöbə)
+<b>Səviyyə 2</b>   ├─ Xəzinədarlıq şöbəsi           (Şöbə)
+<b>Səviyyə 1</b>  İstehsalat departamenti          (Departament)
+<b>Səviyyə 2</b>   └─ Dəyirman və Makaron İstehsalat Kompleksi (Şöbə)
+<b>Səviyyə 3</b>       ├─ Dəyirman sexi             (Bölmə)
+<b>Səviyyə 3</b>       └─ Makaron sexi              (Bölmə)</div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/15-structures.png" alt="Təşkilati struktur"><figcaption>Struktur vahidlərinin siyahısı — alt vahidlər içəri çəkilmiş göstərilir</figcaption></figure>
+<ol class="legend">
+  <li><b>Əlavə et</b> — yeni struktur vahidi</li>
+  <li><b>Səviyyə</b> — 1, 2 və ya 3</li>
+  <li><b>Vəzifələr</b> — bu vahidə (alt vahidləri ilə birlikdə) aid vəzifələrin sayı</li>
+  <li><b>Redaktə et</b></li>
+  <li><b>Deaktiv et</b> — vahid yeni vəzifələr üçün təklif olunmur; mövcud vəzifələr onu saxlayır</li>
+  <li><b>Sil</b> — yalnız vahidə aid vəzifə və alt vahid yoxdursa</li>
+</ol>
+
+<h3>Struktur vahidi əlavə etmək</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/16-structure-add.png" alt="Struktur vahidi əlavə et"><figcaption>“Struktur vahidi əlavə et” pəncərəsi (nümunə dəyərlərlə)</figcaption></figure>
+<ol class="legend">
+  <li><b>Ad</b> — vahidin adı</li>
+  <li><b>Növ</b> — məs. Departament, Şöbə, Bölmə. Növ iyerarxiya göstəricisinin balına təsir edir</li>
+  <li><b>Səviyyə</b> — 1, 2 və ya 3</li>
+  <li><b>Yuxarı struktur vahidi</b> — 2-ci və 3-cü səviyyə üçün məcburidir</li>
+  <li><b>Yadda saxla</b></li>
+</ol>
+<ol class="steps">
+  <li><b>“Əlavə et” düyməsini basın</b></li>
+  <li><b>Adı və növü yazın</b>Növü mövcud vahidlərdəki kimi yazın (eyni yazılış eyni bal deməkdir).</li>
+  <li><b>Səviyyəni və yuxarı vahidi seçin</b>Səviyyə yuxarı vahidin səviyyəsindən bir pillə aşağı olmalıdır.</li>
+  <li><b>“Yadda saxla”</b>Vahid siyahıda yuxarı vahidinin altında görünür.</li>
+</ol>
+<div class="note info"><b>Struktur və giriş</b>Struktur rəhbərinə giriş məhz bu ağac üzrə verilir: ona bir vahid təyin edilir və istəyə görə onun bütün alt vahidləri də daxil olur. Bax: <a href="#struktur-rehberi">Struktur rəhbərinin tənzimlənməsi</a>.</div>
+<div class="note bad"><b>Niyə silinmir?</b>Vahidə vəzifələr və ya alt vahidlər aiddirsə, sistem silməyə icazə vermir — əks halda vəzifələr “struktursuz” qalar və hesabatlar pozulardı. Əvvəlcə vəzifələri başqa vahidə keçirin və ya vahidi deaktiv edin.</div>
+</section>
+
+<!-- ═══════════ 9 ═══════════ -->
+<section class="sec" id="qiymetlendirme" data-grp="Gündəlik iş" data-title="Vəzifələrin qiymətləndirilməsi">
+<header><div class="num">{{#}}</div><h2>Vəzifələrin qiymətləndirilməsi</h2></header>
+<p class="who">Yadda saxlamaq: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span> · Baxış və ön baxış: <span class="role v">Viewer</span> · Yalnız baxış, öz strukturu: <span class="role s">Struktur rəhbəri</span></p>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Vəzifələrin qiymətləndirilməsi</b>. Bu, sistemin əsas iş ekranıdır: burada vəzifənin göstəricilərinə cavab verilir, bal, dərəcə və əmək haqqı diapazonunu isə <b>server</b> hesablayır.</p>
+
+<div class="flow">
+  <span>1. Vəzifəni seç</span><span>2. Formanı aç</span><span>3. Göstəriciləri doldur</span><span>4. Cavabları yoxla</span><span>5. Ön baxış</span><span>6. Yadda saxla</span><span>7. Təfərrüata bax</span>
+</div>
+
+<h3>Addım 1–2. Vəzifəni seçin və formanı açın</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/20-evaluation-list.png" alt="Qiymətləndirmə siyahısı"><figcaption>Qiymətləndirmə siyahısı</figcaption></figure>
+<ol class="legend">
+  <li><b>Hamısı</b> — bütün vəzifələr və onların sayı</li>
+  <li><b>Gözləmədə / Yoxlanılmalıdır / Qiymətləndirilib</b> — status üzrə sürətli filtr</li>
+  <li><b>Axtar</b> — Pcode və ya ad üzrə</li>
+  <li><b>Status</b> sütunu — vəzifənin vəziyyəti</li>
+  <li><b>Qiymətləndir</b> — vəzifənin qiymətləndirmə formasını açır</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Status</th><th>Mənası</th><th>Nə etməli</th></tr>
+<tr><td><b>Gözləmədə</b></td><td>Vəzifə aktiv modellə hələ qiymətləndirilməyib</td><td>Formanı açıb doldurun</td></tr>
+<tr><td><b>Yoxlanılmalıdır</b></td><td>Cavablardan biri variant siyahısında yoxdur (məsələn, variant sonradan deaktiv edilib); həmin göstərici 0 bal alır. Səbəb statusun altında yazılır</td><td>Formanı açın, düzgün variantı seçin, saxlayın</td></tr>
+<tr><td><b>Qiymətləndirilib</b></td><td>Bütün cavablar etibarlıdır, nəticə saxlanılıb</td><td>—</td></tr>
+</table></div>
+<p>Yeni vəzifəni də eyni yolla qiymətləndirirsiniz: ayrıca “yeni qiymətləndirmə başlat” düyməsi yoxdur — <b>Qiymətləndir</b> düyməsi həm ilk, həm də təkrar qiymətləndirmə üçündür.</p>
+
+<h3>Addım 3. Göstəriciləri doldurun</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/21-evaluation-form-top.png" alt="Qiymətləndirmə forması"><figcaption>Qiymətləndirmə formasının yuxarı hissəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Saxlanılmış nəticə</b> — hazırkı bal, dərəcə, əmək haqqı diapazonu və hansı modellə hesablandığı</li>
+  <li><b>Göstərici qrupu</b> — hər kart bir qrupdur (məs. “Hesabatlılıq”)</li>
+  <li><b>Göstərici</b> — açılan siyahıdan bir cavab seçilir</li>
+  <li><b>Vəzifə məlumatları</b> — vəzifənin kartına keçid</li>
+  <li><b>Hesablama təfərrüatı</b> — saxlanılmış nəticənin izahı</li>
+</ol>
+<p>Forma aşağıdakı qruplardan ibarətdir. Qrupların və variantların tərkibi aktiv model versiyasından gəlir — Administrator modeli dəyişsə, forma da dəyişir.</p>
+<div class="tw"><table>
+<tr><th>Qrup</th><th>Göstəricilər</th></tr>
+<tr><td>Hesabatlılıq</td><td>Hesabatın növü</td></tr>
+<tr><td>Vəzifə üzrə cavabdehliklərin siyahısı</td><td>Cavabdehliyin növü · Cavabdehliyin öhdəliyi · Cavabdehliyin təsiri</td></tr>
+<tr><td>Funksional səriştələr</td><td>Sərbəst fəaliyyət · Qərarvermə · Planlama və təşkilandırma (səviyyə E–A; variantda səviyyənin təsviri yazılır)</td></tr>
+<tr><td>Bacarıqlar</td><td>Xarici dil bacarıqları · Kompüter bacarıqları · Funksional bacarıqlar</td></tr>
+<tr><td>Təhsil və təcrübə üzrə əsas tələblər</td><td>Təhsil pilləsi · Təhsil istiqaməti · Sertifikat · Təcrübə</td></tr>
+<tr><td>Vəzifənin əmək şəraiti</td><td>Fiziki iş · Məkan · Ağırlıq · Gəzmək</td></tr>
+</table></div>
+<div class="note info"><b>Avtomatik ballanan göstəricilər</b>Üç göstərici formada soruşulmur, çünki vəzifənin öz məlumatlarından hesablanır: <b>Strukturun ierarxiya dərəcəsi</b> (struktur növlərindən), <b>Vəzifənin kateqoriyası</b> və <b>Biznesə təsir</b> (vəzifə kateqoriyası və iş ailəsindən). Onları dəyişmək üçün “Vəzifə məlumatları”nı redaktə edin. Formanın sonunda bu barədə qeyd var.</div>
+
+<h3>Addım 4–6. Yoxlayın, ön baxış edin, saxlayın</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/23-evaluation-form-bottom.png" alt="Formanın aşağı hissəsi"><figcaption>Formanın aşağı hissəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Qeyd</b> — istəyə bağlı izah (məs. qərarın əsası)</li>
+  <li><b>Nəticəyə ön baxış (ssenari, saxlanılmır)</b> — seçilmiş cavablarla nəticəni göstərir, heç nə saxlamır</li>
+  <li><b>Qiymətləndirməni yadda saxla</b> — cavabları saxlayır və bütün toplunu yenidən hesablayır</li>
+</ol>
+<div class="note check"><b>Saxlamazdan əvvəl yoxlayın</b>Heç bir göstərici “— seçilməyib —” vəziyyətində qalmayıb (seçilməmiş göstərici 0 bal alır) · cavablar vəzifənin <i>tələblərini</i> əks etdirir, orada çalışan şəxsin xüsusiyyətlərini yox · ön baxışdakı dərəcə gözlədiyinizə uyğundur.</div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/24-evaluation-preview.png" alt="Ön baxış"><figcaption>“Ön baxış — saxlanılmayıb” paneli: yeni bal, dərəcə, diapazon və saxlanılmış nəticə ilə fərq</figcaption></figure>
+<p>Ön baxış paneli qırıq-qırıq çərçivə ilə göstərilir və dörd rəqəm verir: <b>Bal</b> (saxlanılmışa nisbətən fərq), <b>Dərəcə</b> (saxlanılmış dərəcə ilə), <b>Əmək haqqı diapazonu</b> və <b>Orta üzrə ümumi büdcə</b>. Altında hər göstəricinin tam hesablaması görünür.</p>
+<ol class="steps">
+  <li><b>“Nəticəyə ön baxış” düyməsini basın</b>Nəticə məqbuldursa, davam edin; deyilsə, cavabları düzəldib yenidən baxın.</li>
+  <li><b>“Qiymətləndirməni yadda saxla” düyməsini basın</b>Server cavabları saxlayır, <b>bütün vəzifələri</b> yenidən hesablayır (çünki dərəcə hədləri ümumi topludan asılıdır) və nəticəni yuxarıdakı zolaqda göstərir.</li>
+  <li><b>“Hesablama təfərrüatı”nı açın</b>Balın necə yarandığını yoxlayın.</li>
+</ol>
+<div class="note warn"><b>Bir vəzifə başqalarına təsir edə bilər</b>Saxladığınız vəzifənin balı toplunun ən yüksək balını dəyişirsə, bütün dərəcə hədləri sürüşür. Belə hallarda saxlamazdan əvvəl ön baxışdakı “Orta üzrə ümumi büdcə” fərqinə diqqət edin.</div>
+<div class="note info"><b>Hesablama brauzerdə aparılmır</b>Brauzer yalnız seçilmiş cavabları göndərir; bal, dərəcə və əmək haqqı həmişə serverdə, aktiv modelin qaydaları ilə hesablanır. Nəticəni forma vasitəsilə “əl ilə” dəyişmək mümkün deyil.</div>
+<h3>Viewer və Struktur rəhbəri bu ekranda</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/112-viewer-evaluation.png" alt="Viewer üçün forma"><figcaption>Baxış hüquqlu istifadəçi: “yadda saxla” düyməsi yoxdur</figcaption></figure>
+<p>Baxış hüquqlu istifadəçi cavabları görür və ön baxış edə bilir, lakin saxlaya bilmir. Struktur rəhbəri yalnız öz strukturunun vəzifələrini açır və nə ön baxış, nə də saxlama düyməsi görür.</p>
+</section>
+
+<!-- ═══════════ 10 ═══════════ -->
+<section class="sec" id="neticeler" data-grp="Gündəlik iş" data-title="Dərəcələndirmə nəticələri və hesablama təfərrüatı">
+<header><div class="num">{{#}}</div><h2>Dərəcələndirmə nəticələri və hesablama təfərrüatı</h2></header>
+<p class="who">Kim görür: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — öz strukturu</span></p>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Dərəcələndirmə nəticələri</b>. Bütün vəzifələrin balı, dərəcəsi və əmək haqqı diapazonu bir cədvəldə.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/25-grading-results.png" alt="Dərəcələndirmə nəticələri"><figcaption>Dərəcələndirmə nəticələri</figcaption></figure>
+<ol class="legend">
+  <li><b>Excel-ə ixrac</b> — cədvəli .xlsx faylı kimi yükləyir</li>
+  <li><b>Struktur</b> filtri</li>
+  <li><b>Dərəcə</b> filtri</li>
+  <li><b>Sıra</b> — “Excel sırası” və ya “Bal, yüksəkdən aşağıya”</li>
+  <li><b>Tətbiq et</b> — filtrləri və sıralamanı tətbiq edir</li>
+  <li><b>Dərəcə</b> sütunu; yanında Min / Orta / Maks əmək haqqı və bazar ortası</li>
+  <li><b>Bax</b> — vəzifənin hesablama təfərrüatını açır</li>
+</ol>
+
+<h3>Hesablama təfərrüatı — “bu dərəcə niyə verilib?”</h3>
+<p>Bu ekran nəticənin tam izahıdır. Onun məqsədi istifadəçinin və ya rəhbərin dərəcənin haradan gəldiyini addım-addım görə bilməsidir.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/26-calc-details-top.png" alt="Hesablama təfərrüatı"><figcaption>Hesablama təfərrüatı — yuxarı hissə</figcaption></figure>
+<ol class="legend">
+  <li><b>Ümumi bal</b> — 100 baldan neçə; faizlə</li>
+  <li><b>Dərəcə</b> və onun həddi (bu dərəcənin başladığı bal)</li>
+  <li><b>Əmək haqqı minimumu · ortası · maksimumu</b></li>
+  <li><b>Dəyər</b> — seçilmiş cavab (“Seçilib”) və ya avtomatik götürülən dəyər</li>
+  <li><b>Əmsal</b> — cavabın “çəkisi” (0–1): göstəricinin maksimal balının hansı hissəsi alınır</li>
+  <li><b>Qrupdakı çəki</b> — göstəricinin öz qrupundakı payı</li>
+  <li><b>Maks. bal</b> — bu sətrin ala biləcəyi ən çox bal</li>
+  <li><b>Bal</b> — faktiki alınan bal = əmsal × maks. bal</li>
+</ol>
+<p>Cədvəl iyerarxikdir: <b>Tam göstərici</b> → amillər (məs. Cavabdehlik 35%) → qruplar → göstəricilər. Hər qrupun balı içindəki sətirlərin cəmidir; “Əldə edilib” sütunu qrupun maksimumunun neçə faizinin alındığını göstərir.</p>
+<details class="more"><summary>Nümunə: bir göstəricinin balı necə alınır</summary><div>
+<p>Tutaq ki, “Cavabdehliyin növü” göstəricisi üçün əmsalı 0.25 olan variant seçilib (çəkilər aktiv modeldəki kimidir):</p>
+<ul><li>Cavabdehlik amili: 100 balın 35%-i = <b>35.00</b></li><li>“Cavabdehliklərin siyahısı” qrupu: 35.00-ın 80%-i = <b>28.00</b></li><li>“Cavabdehliyin növü” göstəricisi: 28.00-ın 34%-i = <b>9.52</b> (maks. bal)</li><li>Seçilmiş cavabın əmsalı 0.25 → 9.52 × 0.25 = <b>2.38 bal</b></li></ul>
+</div></details>
+<figure class="shot"><img loading="lazy" src="{{shots}}/28-calc-details-grade.png" alt="Dərəcənin izahı"><figcaption>Səhifənin sonu: dərəcə və əmək haqqı diapazonunun necə müəyyən edildiyi</figcaption></figure>
+<ol class="legend"><li><b>Dərəcə və əmək haqqı diapazonu necə müəyyən edilib</b> — sözlə yazılmış beş addım: balın tərkibi, hədlərin haradan gəldiyi, vəzifənin hansı dərəcəyə düşdüyü, diapazon və bu vəzifənin büdcəsi</li></ol>
+<p>Səhifənin yuxarısında nəticənin <b>hansı model versiyası ilə və nə vaxt</b> hesablandığı yazılır. <b>Excel-ə ixrac</b> düyməsi bu təfərrüatı fayl kimi yükləyir, <b>Qiymətləndirmə</b> düyməsi formaya qaytarır.</p>
+<details class="more"><summary>Tam səhifənin görünüşü</summary><div>
+<figure class="shot"><img loading="lazy" src="{{shots}}/27-calc-details-full.png" alt="Hesablama təfərrüatı tam"><figcaption>Hesablama təfərrüatı — bütün göstəricilər</figcaption></figure>
+</div></details>
+</section>
+
+<!-- ═══════════ 11 ═══════════ -->
+<section class="sec" id="derece" data-grp="Gündəlik iş" data-title="Dərəcə (Grade) strukturu">
+<header><div class="num">{{#}}</div><h2>Dərəcə (Grade) strukturu</h2></header>
+<p class="who">Kim görür: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri</span> · Tənzimləmə: <span class="role a">Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Dərəcə strukturu</b>. Hər dərəcənin hansı baldan başladığını və orada neçə vəzifə / işçi olduğunu göstərir.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/30-grade-structure.png" alt="Dərəcə strukturu"><figcaption>Dərəcə strukturu</figcaption></figure>
+<ol class="legend">
+  <li>Hədlərin hesablanma qaydası və toplunun ən yüksək balı</li>
+  <li><b>Bal (başlanğıc)</b> — dərəcənin minimum balı (həddi)</li>
+  <li><b>Bal (son)</b> — növbəti dərəcənin başlanğıcı</li>
+  <li><b>Vəzifələr / İşçilər</b> — bu dərəcədəki vəzifə və işçi sayı</li>
+  <li><b>Excel-ə ixrac</b></li>
+</ol>
+<h3>Dərəcə necə verilir</h3>
+<p>Vəzifənin dərəcəsi — balının çatdığı ən yüksək həddir. Aktiv modeldə 21 dərəcə var (0–20) və hədlər <b>düsturla</b> hesablanır:</p>
+<p style="text-align:center"><code>dərəcənin başlanğıc balı = dərəcə ÷ 20 × toplunun ən yüksək balı</code></p>
+<p>Məsələn, toplunun ən yüksək balı 80.00 olarsa, 12-ci dərəcə 12 ÷ 20 × 80.00 = <b>48.00</b> baldan, 13-cü dərəcə isə 52.00 baldan başlayır. 49.50 bal alan vəzifə 12-ci dərəcəyə düşür.</p>
+<div class="note warn"><b>Hədlər topluya görə dəyişir</b>Ən yüksək ballı vəzifənin balı artsa və ya azalsa, o vəzifə deaktiv edilsə və ya daha yüksək ballı yeni vəzifə əlavə olunsa, <b>bütün hədlər dəyişir</b> və heç bir cavabı dəyişməyən vəzifələrin də dərəcəsi dəyişə bilər. Buna görə sistem hər saxlamada bütün toplunu yenidən hesablayır.</div>
+<div class="note info"><b>Sabit sərhədlər alternativi</b>Administrator <i>qaralama</i> model versiyasında dərəcələri sabit sərhədlərə keçirə bilər — o zaman dərəcələr digər vəzifələrdən asılı olmur. Bax: <a href="#derece-tenzim">Dərəcə tənzimləmələri</a>.</div>
+<p>Struktur rəhbəri üçün “Vəzifələr / İşçilər” sütunları yalnız onun strukturunu sayır, hədlər isə bütün təşkilat üçün eynidir.</p>
+</section>
+
+<!-- ═══════════ 12 ═══════════ -->
+<section class="sec" id="emekhaqqi" data-grp="Gündəlik iş" data-title="Əmək haqqı strukturu">
+<header><div class="num">{{#}}</div><h2>Əmək haqqı strukturu</h2></header>
+<p class="who">Kim görür: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri</span> · Tənzimləmə: <span class="role a">Şirkət administratoru</span></p>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Əmək haqqı strukturu</b>. Hər dərəcə üçün minimum, orta və maksimum əmək haqqı (AZN).</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/31-salary-structure.png" alt="Əmək haqqı strukturu"><figcaption>Əmək haqqı diapazonları</figcaption></figure>
+<ol class="legend">
+  <li><b>Addım</b> — bu dərəcənin minimumunun aşağı dərəcəyə nisbətən neçə faiz artdığı (inflyasiya daxil)</li>
+  <li><b>Minimum</b> — dərəcənin ən aşağı əmək haqqı</li>
+  <li><b>Orta</b> (midpoint) — büdcə hesablamalarında əsas götürülən dəyər</li>
+  <li><b>Maksimum</b> — dərəcənin ən yüksək əmək haqqı</li>
+  <li><b>Orta bazar ortası</b> — bu dərəcədəki vəzifələrin bazar məlumatının ortası (daxil edilibsə)</li>
+</ol>
+<h3>Diapazon necə qurulur</h3>
+<ul>
+  <li>0-cı dərəcə <b>minimum əmək haqqından</b> başlayır (model parametri).</li>
+  <li>Hər növbəti dərəcənin minimumu aşağı dərəcənin minimumuna <b>addım</b> (dərəcə ilə artan faiz) və <b>inflyasiya</b> faizi əlavə edilməklə alınır; hər ikisi model parametridir.</li>
+  <li>Orta və maksimum aşağı dərəcə ilə fərqin yarısını və tamamını minimuma əlavə edir.</li>
+</ul>
+<div class="note tip"><b>Nümunə (şərti rəqəmlərlə)</b>Dərəcənin diapazonu minimum <b>1,000</b> · orta <b>1,100</b> · maksimum <b>1,200</b> AZN-dirsə və bu dərəcəli vəzifədə 3 işçi varsa, “dərəcə ortası üzrə” büdcəyə 3 × 1,100 = 3,300 AZN düşür.</div>
+<p>Bu parametrlər (minimum əmək haqqı, inflyasiya, addım dərəcəsi) model versiyasının hissəsidir. Onları yalnız Administrator, yalnız qaralama versiyada dəyişə bilər.</p>
+</section>
+
+<!-- ═══════════ 13 ═══════════ -->
+<section class="sec" id="budce" data-grp="Gündəlik iş" data-title="Büdcə təhlili">
+<header><div class="num">{{#}}</div><h2>Büdcə təhlili</h2></header>
+<p class="who">Kim görür: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — öz strukturu</span></p>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Büdcə təhlili</b>. Sual: “Hər işçiyə vəzifəsinin dərəcəsinin minimumu, ortası və ya maksimumu ödənilsə, aylıq əmək haqqı fondu nə qədər olar?”</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/33-budget.png" alt="Büdcə təhlili"><figcaption>Büdcə təhlili</figcaption></figure>
+<ol class="legend">
+  <li><b>Cari əmək haqqı fondu</b> — vəzifələrin cari aylıq büdcələrinin cəmi və işçi sayı</li>
+  <li><b>Dərəcə ortası üzrə</b> — hər işçiyə dərəcəsinin ortası ödənilsə aylıq fond; cariyə nisbətən fərq %</li>
+  <li><b>Cari</b> — strukturun hazırkı aylıq fondu</li>
+  <li><b>Dərəcə orta</b> — strukturun dərəcə ortası üzrə fondu (yanında min və maks)</li>
+  <li><b>Δ orta</b> — cari fonda nisbətən faiz fərqi (müsbət — artım tələb olunur, mənfi — cari fond daha yüksəkdir)</li>
+  <li><b>Excel-ə ixrac</b></li>
+</ol>
+<div class="tw"><table>
+<tr><th>Göstərici</th><th>Necə hesablanır</th></tr>
+<tr><td>Cari fond</td><td>Σ vəzifənin “Cari aylıq büdcə” sahəsi</td></tr>
+<tr><td>Dərəcə min / orta / maks üzrə fond</td><td>Σ (vəzifənin dərəcəsinin min / orta / maks əmək haqqı × işçi sayı)</td></tr>
+<tr><td>Fərq (Δ)</td><td>(dərəcə üzrə fond − cari fond) ÷ cari fond</td></tr>
+</table></div>
+<p>Cədvəlin son sətri <b>Cəmi</b>, altında isə strukturlar üzrə cari fond və dərəcə ortasının müqayisəli diaqramıdır.</p>
+<div class="note info"><b>Aylıq və illik</b>Bu səhifədəki bütün məbləğlər <b>aylıqdır</b>. İllik fond və illik fərq rəqəmləri <a href="#whatif">Model müqayisəsi</a> nəticələrində göstərilir.</div>
+<h3>Struktur rəhbəri üçün</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/115-sm-budget.png" alt="Struktur rəhbərinin büdcəsi"><figcaption>Struktur rəhbəri yalnız öz strukturunun sətirlərini və cəmini görür</figcaption></figure>
+</section>
+
+<!-- ═══════════ 14 ═══════════ -->
+<section class="sec" id="whatif" data-grp="Gündəlik iş" data-title="Ssenari təhlili (What-If)">
+<header><div class="num">{{#}}</div><h2>Ssenari təhlili (What-If)</h2></header>
+<p class="who">Kim istifadə edə bilər: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span> · <span class="role s x">Struktur rəhbəri</span></p>
+<div class="banner">Simulyasiya nəticəsi production məlumatlarını dəyişmir.</div>
+<p class="lead">Menyu: <b>Dərəcələndirmə → Ssenari təhlili (What-If)</b>. What-If “nə olardı, əgər…” sualına cavab verir: dəyişikliyi sınaqdan keçirir, bal, dərəcə, əmək haqqı və büdcəyə təsirini göstərir və <b>heç nəyi saxlamır</b>.</p>
+<div class="flow"><span>Model seç</span><span>Ssenari qur</span><span>İşə sal</span><span>Müqayisə et</span><span>Nəzərdən keçir</span></div>
+<ul class="ticks">
+  <li>Simulyasiyadır — saxlanılmış qiymətləndirmələrə toxunmur</li>
+  <li>İstənilən model versiyasının (aktiv və ya qaralama) qaydalarını sınaya bilər</li>
+  <li>Neçə vəzifənin dərəcəsinin artdığını / azaldığını göstərir</li>
+  <li>Orta üzrə büdcənin necə dəyişdiyini göstərir</li>
+</ul>
+<figure class="shot"><img loading="lazy" src="{{shots}}/40-whatif-top.png" alt="What-If"><figcaption>Ssenari təhlili səhifəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>1 · Bir vəzifə</b> — vəzifəni tapıb qiymətləndirmə formasında “Nəticəyə ön baxış” düyməsindən istifadə edin</li>
+  <li><b>2 · Model</b> — bütün vəzifələr üçün qaydaları dəyişin</li>
+  <li><b>Versiya seçimi</b> — hansı model versiyasının qaydaları sınaqdan keçiriləcək (baza həmişə aktiv modeldir)</li>
+  <li><b>Model müqayisəsini aç</b> — fərziyyələrlə iki modelin müqayisəsi</li>
+</ol>
+
+<h3>Ssenari qurmaq və işə salmaq</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/42-whatif-params.png" alt="What-If parametrləri"><figcaption>Nümunə ssenari: inflyasiya və minimum əmək haqqı dəyişdirilib</figcaption></figure>
+<ol class="legend">
+  <li><b>İnflyasiya</b> — dəyişdirilmiş dəyər</li>
+  <li><b>Minimum əmək haqqı</b> — dəyişdirilmiş dəyər</li>
+  <li><b>Amil çəkiləri</b> — hər amilin / göstəricinin yuxarı qrupdakı payı (məs. 0.35 və ya 35%)</li>
+  <li><b>Dərəcə sərhədləri</b> — düstur əvəzinə sabit minimum ballar sınamaq üçün</li>
+  <li><b>Ssenarini işə sal</b> — hesablamanı başladır</li>
+  <li><b>Dəyişiklikləri sıfırla</b> — bütün sahələri təmizləyir</li>
+</ol>
+<ol class="steps">
+  <li><b>Versiyanı seçin</b>Aktiv model və ya sınamaq istədiyiniz qaralama.</li>
+  <li><b>Yalnız dəyişmək istədiyiniz sahələri doldurun</b>Boş sahə “versiyadakı dəyər qalsın” deməkdir (boz rəngli rəqəm həmin dəyəri göstərir).</li>
+  <li><b>“Ssenarini işə sal”</b>Bütün vəzifələr ssenari qaydaları ilə yenidən hesablanır.</li>
+  <li><b>Nəticəni oxuyun</b>Aşağıda qırıq-qırıq çərçivəli panel açılır.</li>
+</ol>
+<figure class="shot"><img loading="lazy" src="{{shots}}/44-whatif-result-full.png" alt="What-If nəticəsi"><figcaption>Ssenarinin nəticəsi (səhifənin tam görünüşü)</figcaption></figure>
+<dl class="fields">
+  <dt>Nəticə başlığı</dt><dd>Hansı versiyaların müqayisə edildiyi və dəyişdirdiyiniz dəyərlərin siyahısı</dd>
+  <dt>Dərəcəsi dəyişən vəzifələr</dt><dd>Neçə vəzifənin dərəcəsi dəyişir; yanında neçəsi yuxarı, neçəsi aşağı</dd>
+  <dt>Ən yüksək bal</dt><dd>Baza → ssenari (hədlərin əsası)</dd>
+  <dt>Orta üzrə büdcə / Büdcəyə təsir</dt><dd>Aylıq fond baza → ssenari, fərq məbləğlə və faizlə</dd>
+  <dt>Dərəcələr üzrə vəzifələr — baza və ssenari</dt><dd>İki rəngli diaqram</dd>
+  <dt>Hədlər və ortalar</dt><dd>Hər dərəcə üçün baza və ssenari hədləri, orta əmək haqqı</dd>
+  <dt>Dərəcəsi dəyişən vəzifələr (siyahı)</dt><dd>Konkret hansı vəzifələrin dərəcəsi dəyişir</dd>
+</dl>
+<p>Şəkildəki nümunədə yalnız əmək haqqı parametrləri dəyişdiyindən heç bir vəzifənin dərəcəsi dəyişmir (0), lakin orta üzrə büdcə artır.</p>
+
+<h3>Model müqayisəsi (fərziyyələrlə)</h3>
+<p>Qaralama model aktiv modeldə olmayan göstəricini ballandırırsa (nümunədə “Rəhbər vəzifədə iş stajı”), heç bir vəzifənin həmin göstərici üzrə real cavabı olmur. Bu ekran çatışmayan cavablar üçün <b>açıq fərziyyə</b> seçməyə imkan verir.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/45-compare-setup.png" alt="Model müqayisəsi"><figcaption>Model müqayisəsi — fərziyyənin seçilməsi</figcaption></figure>
+<ol class="legend">
+  <li>Sarı xəbərdarlıq: nəticələr fərziyyədir, heç nə saxlanılmır, modellərin heç biri dəyişdirilmir və aktivləşdirilmir</li>
+  <li><b>Bütün vəzifələr = 0</b> — heç kimin dəyəri yoxdur (bugünkü məlumatların dəstəklədiyi vəziyyət)</li>
+  <li><b>Ssenari əsaslı fərziyyələr</b> — rəhbər vəzifələr üçün şkalanın hər səviyyəsi ayrıca hesablanır və yan-yana göstərilir</li>
+  <li><b>Müqayisəni işə sal</b></li>
+</ol>
+<div class="tw"><table>
+<tr><th>Fərziyyə rejimi</th><th>Nə edir</th></tr>
+<tr><td>Bütün vəzifələr = 0</td><td>Yeni göstərici üzrə heç kim bal almır</td></tr>
+<tr><td>Yalnız rəhbər vəzifələr dəyər alır</td><td>Seçilmiş rəhbər kateqoriyalara bir dəyər; digərlərinin nə alacağını siz seçirsiniz</td></tr>
+<tr><td>Ssenari əsaslı fərziyyələr</td><td>Şkalanın hər səviyyəsi üçün ayrıca ssenari, yan-yana cədvəl</td></tr>
+<tr><td>Vəzifə üzrə fərdi dəyər</td><td>Dəyəri hər vəzifə üçün ayrıca təyin edirsiniz</td></tr>
+<tr><td>Dəyərləri Excel-dən idxal et</td><td>Pcode və dəyər olan fayl yükləyirsiniz; əvvəlcə şablonu endirin</td></tr>
+</table></div>
+<p>Sağdakı qutularda hansı vəzifə kateqoriyalarının “rəhbər” sayılacağını seçirsiniz.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/46-compare-result-full.png" alt="Müqayisə nəticəsi"><figcaption>Müqayisənin nəticəsi (səhifənin tam görünüşü)</figcaption></figure>
+<p>Nəticədə: ssenarilərin yan-yana cədvəli (yuxarı / aşağı / dəyişməyib, orta dəyişmə, ən yüksək bal, orta üzrə aylıq fond, fərq və %), seçilmiş ssenari üzrə göstərici kartları (dərəcəsi artan / azalan vəzifələr, orta və maksimum dərəcə dəyişməsi, aylıq və <b>illik</b> fond, büdcə fərqi), dərəcə bölgüsü diaqramı və yeni göstəricinin ayrıca təsiri göstərilir.</p>
+<div class="note bad"><b>Fərziyyə nəticələri qərar üçün əsas deyil</b>Real dəyərlər daxil edilənə, model təsdiqlənib aktivləşdirilənə qədər bu rəqəmlər əmək haqqı və ya dərəcələndirmə qərarları üçün istifadə edilməməlidir. Bu xəbərdarlıq ekranın özündə də yazılır.</div>
+<div class="note info"><b>What-If nəticəsini “tətbiq etmək”</b>What-If-dən birbaşa production-a keçid yoxdur və olmamalıdır. Sınadığınız dəyişiklik bəyənildisə, Administrator onu qaralama model versiyasında edir və versiyanı aktivləşdirir (bax: <a href="#versiya">Model versiyaları</a>).</div>
+</section>
+
+<!-- ═══════════ 15 ═══════════ -->
+<section class="sec" id="hesabat" data-grp="Gündəlik iş" data-title="Hesabatlar və ixrac">
+<header><div class="num">{{#}}</div><h2>Hesabatlar və ixrac</h2></header>
+<p class="who">Baxış və ixrac: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span><span class="role v">Viewer</span><span class="role s">Struktur rəhbəri — öz strukturu</span></p>
+<p class="lead">Menyu: <b>Hesabatlar → Hesabatlar və ixrac</b>.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/35-reports.png" alt="Hesabatlar"><figcaption>Hesabatlar və ixrac</figcaption></figure>
+<ol class="legend">
+  <li><b>Excel ixracı</b> — hazır faylların siyahısı</li>
+  <li><b>.xlsx yüklə</b> — seçilmiş faylı yükləyir</li>
+  <li><b>Məlumatların idxalını aç</b> — idxal ayrıca səhifədədir (yalnız Administrator və HR üçün göstərilir)</li>
+</ol>
+<div class="tw"><table>
+<tr><th>İxrac</th><th>İçində nə var</th></tr>
+<tr><td>Qiymətləndirmələr</td><td>Bütün qiymətləndirmə cavabları ilə vəzifələr</td></tr>
+<tr><td>Dərəcələndirmə nəticələri</td><td>Hər vəzifənin balı, dərəcəsi, əmək haqqı diapazonu, qrup balları</td></tr>
+<tr><td>Vəzifələr</td><td>Vəzifə əsas məlumatları, işçi sayı, büdcə və bazar məlumatları</td></tr>
+<tr><td>Dərəcə və əmək haqqı strukturu</td><td>Hər dərəcənin bal hədləri və əmək haqqı diapazonları</td></tr>
+<tr><td>Büdcə təhlili</td><td>Strukturlar üzrə cari fond və dərəcələndirmə büdcəsi</td></tr>
+<tr><td>Hesablama təfərrüatları</td><td>Hər vəzifənin hər göstəricisi: dəyər, əmsal, çəki, bal</td></tr>
+<tr><td>Dərəcə × kateqoriya hesabatı</td><td>Dərəcə və vəzifə kateqoriyası üzrə vəzifələrin sayı</td></tr>
+</table></div>
+<p>Bundan əlavə, Dərəcələndirmə nəticələri, Dərəcə strukturu, Əmək haqqı strukturu, Büdcə təhlili və Hesablama təfərrüatı səhifələrinin hər birində öz <b>Excel-ə ixrac</b> düyməsi var.</p>
+
+<h3>Ekrandakı hesabatlar</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/36-reports-matrix.png" alt="Dərəcə × kateqoriya matrisi"><figcaption>“Dərəcə × kateqoriya” matrisi</figcaption></figure>
+<ol class="legend">
+  <li><b>Dərəcə və vəzifə kateqoriyası üzrə vəzifələr</b> — hər dərəcədə hər kateqoriyadan neçə vəzifə olduğu. Model parametrində göstərilən struktur ayrıca cədvəldə verilir</li>
+</ol>
+<p>Səhifənin sonunda <b>İş ailələri</b> cədvəli var: hər iş ailəsi üzrə vəzifə və işçi sayı, orta bal, ən aşağı və ən yüksək dərəcə. Bu səhifədə ayrıca filtr yoxdur; filtrli siyahı lazımdırsa, Dərəcələndirmə nəticələri səhifəsində filtr qoyub oradan ixrac edin.</p>
+
+<div class="note info"><b>İdxal haradadır?</b>Excel-dən idxal ayrıca səhifədədir: <a href="#idxal">Excel-dən məlumatların idxalı</a>.</div>
+<div class="note warn"><b>Struktur rəhbəri üçün ixrac</b>Bütün ixrac faylları da serverdə süzülür: Struktur rəhbərinin yüklədiyi faylda yalnız icazə verilmiş strukturların vəzifələri olur.</div>
+</section>
+
+<!-- ═══════════ import ═══════════ -->
+<section class="sec" id="idxal" data-grp="Gündəlik iş" data-title="Excel-dən məlumatların idxalı">
+<header><div class="num">{{#}}</div><h2>Excel-dən məlumatların idxalı</h2></header>
+<p class="who">Kim edə bilər: <span class="role a">Şirkət administratoru</span><span class="role h">HR</span> · <span class="role v x">Viewer</span><span class="role s x">Struktur rəhbəri</span></p>
+<div class="banner">Excel import grading qaydalarını dəyişmir. Hesablama metodologiyası yalnız Admin Panel-də model versiyaları vasitəsilə idarə olunur.</div>
+<p class="lead">Menyu: <b>Məlumatların idxalı</b>. Çoxlu qeydi əl ilə daxil etmək əvəzinə onları Excel faylından yükləyə bilərsiniz. Sistem faylı əvvəlcə yoxlayır və ön baxış göstərir; siz təsdiqləyənə qədər <b>heç nə saxlanılmır</b>.</p>
+<figure class="shot narrow"><img loading="lazy" src="{{shots}}/110-hr-sidebar.png" alt="Menyuda idxal bəndi"><figcaption>HR istifadəçisinin menyusu</figcaption></figure>
+<ol class="legend"><li><b>Məlumatların idxalı</b> — bənd yalnız idxal icazəsi olan istifadəçilərə göstərilir</li></ol>
+<div class="flow"><span>1. İdxal bölməsi</span><span>2. İdxal növü</span><span>3. Faylı yüklə</span><span>4. Sütun uyğunluğu</span><span>5. Yoxlama</span><span>6. Xətaları düzəlt</span><span>7. Ön baxış</span><span>8. Təsdiqlə</span><span>9. Nəticə</span><span>10. Tarixçə</span></div>
+
+<h3>Nə idxal edilə bilər</h3>
+<div class="tw"><table>
+<tr><th>İdxal növü</th><th>Nə edir</th><th>Açar sahə</th><th>Məcburi sütunlar</th></tr>
+<tr><td><b>Vəzifələr</b></td><td>Vəzifənin əsas məlumatları: struktur, kateqoriya, iş ailəsi, işçi sayı, büdcə. Faylda göstərilən struktur vahidi yoxdursa, yaradılır</td><td>Pcode</td><td>Pcode, Vəzifənin adı, Struktur 1 — ad</td></tr>
+<tr><td><b>Struktur vahidləri</b></td><td>Struktur vahidləri: adı, növü, səviyyəsi və yuxarı vahidi</td><td>Ad + səviyyə + yuxarı vahid</td><td>Ad, Növ, Səviyyə (2-ci və 3-cü səviyyə üçün həm də yuxarı vahid)</td></tr>
+<tr><td><b>İşçi sayı və büdcə</b></td><td>Mövcud vəzifələrin işçi sayını, cari büdcəsini və bazar əmək haqqını yeniləyir; yeni vəzifə yaratmır</td><td>Pcode</td><td>Pcode</td></tr>
+<tr><td><b>Qiymətləndirmə cavabları</b></td><td>Aktiv modelin göstəricilərinə cavablar. Balı, dərəcəni və əmək haqqını həmişə sistem hesablayır</td><td>Pcode</td><td>Pcode</td></tr>
+</table></div>
+<h4>Nə idxal edilmir və nəyin üzərinə yazılmır</h4>
+<ul class="ticks no">
+  <li><b>Metodologiya idxal edilmir:</b> model versiyaları, amillər, çəkilər, variantlar, parametrlər, düsturlar, dərəcə sərhədləri və əmək haqqı diapazonları.</li>
+  <li><b>Excel düsturları icra olunmur:</b> fayldan yalnız xanaların dəyərləri oxunur. Fayldakı hesablanmış bal və ya dərəcə nəzərə alınmır.</li>
+  <li><b>Arxiv və qaralama versiyaların nəticələrinə toxunulmur:</b> cavablar yalnız aktiv model üzrə saxlanılır.</li>
+  <li><b>Boş xana saxlanılmış dəyəri silmir:</b> yeniləmə zamanı yalnız doldurulmuş xanalar tətbiq olunur.</li>
+  <li><b>Xətalı sətirlər heç vaxt idxal edilmir.</b></li>
+</ul>
+
+<h3>Addım 1–3. İdxal səhifəsi, növ və fayl</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/50-import-page.png" alt="Məlumatların idxalı"><figcaption>Məlumatların idxalı səhifəsi</figcaption></figure>
+<ol class="legend">
+  <li>Xəbərdarlıq: idxal qaydaları dəyişmir, düsturlar istifadə olunmur</li>
+  <li><b>İdxal növü</b> — yalnız icazəniz olan növlər siyahıdadır</li>
+  <li><b>Excel faylı (.xlsx)</b> — birinci sətirdə sütun başlıqları olmalıdır; 5 MB və 5000 sətirədək</li>
+  <li><b>Artıq mövcud olan qeydlər</b> — təkrarlanan qeydlərlə nə ediləcəyi (aşağıda)</li>
+  <li><b>Yüklə və ön baxış</b> — faylı oxuyur və ön baxışı açır; hələ heç nə saxlanılmır</li>
+  <li><b>Şablonu endir</b> — hər idxal növü üçün düzgün başlıqlı boş Excel faylı</li>
+  <li><b>İdxal tarixçəsi</b> — əvvəlki idxallar</li>
+</ol>
+<div class="note tip"><b>Şablondan başlayın</b>“Şablonu endir” düyməsi sistem sahələrinin adları ilə hazır fayl verir; ikinci vərəqdə hər sütunun izahı var. “Qiymətləndirmə cavabları” şablonunda hər göstərici üçün icazə verilən variantlar da sadalanır — cavab məhz həmin mətnlərdən biri olmalıdır.</div>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/51-import-upload.png" alt="Faylın seçilməsi"><figcaption>Növ seçilib, fayl seçilib</figcaption></figure>
+<ol class="legend">
+  <li>İdxal növünü seçin</li>
+  <li><b>Choose File</b> ilə faylı seçin</li>
+  <li>Təkrarlanan qeydlər üçün rejimi seçin</li>
+  <li><b>Yüklə və ön baxış</b></li>
+</ol>
+<h4>Təkrarlanan (artıq mövcud olan) qeydlər</h4>
+<div class="tw"><table>
+<tr><th>Rejim</th><th>Yeni qeyd</th><th>Mövcud qeyd</th></tr>
+<tr><td><b>Yeniləri yarat, mövcudları ötür</b> (standart)</td><td class="y">Yaradılır</td><td>Olduğu kimi qalır; sətir “Ötür” kimi göstərilir</td></tr>
+<tr><td><b>Yeniləri yarat və mövcudları yenilə</b></td><td class="y">Yaradılır</td><td>Fayldakı doldurulmuş xanalarla yenilənir</td></tr>
+<tr><td><b>Yalnız mövcudları yenilə</b></td><td class="n">Yaradılmır (ötürülür)</td><td>Yenilənir</td></tr>
+</table></div>
+<p>Qeydin “mövcud” olması açar sahəyə görə müəyyən edilir: vəzifələr üçün <b>Pcode</b>, struktur vahidi üçün ad, səviyyə və yuxarı vahid. Eyni açar fayl daxilində iki dəfə gələrsə, ikinci sətir xəta sayılır.</p>
+
+<h3>Addım 4. Sütunların uyğunlaşdırılması</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/52-import-preview.png" alt="İdxalın ön baxışı"><figcaption>Ön baxış səhifəsi: sayğaclar, sütun uyğunluğu, ilk sətirlər və yoxlama</figcaption></figure>
+<ol class="legend">
+  <li>Sayğaclar: oxunan sətirlər, yaradılacaq, yenilənəcək, ötürüləcək və xətalı sətirlər</li>
+  <li><b>Sütunların uyğunlaşdırılması</b> — hər sistem sahəsinə hansı Excel sütununun uyğun gəldiyi</li>
+  <li><b>Ön baxış</b> — ilk sətirlər və hər biri üçün nəticə: Yarat / Yenilə / Ötür / Xəta</li>
+  <li>Xətalı sətir — idxal edilməyəcək</li>
+</ol>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/53-import-mapping.png" alt="Sütun uyğunluğu"><figcaption>Sütunların uyğunlaşdırılması</figcaption></figure>
+<ol class="legend">
+  <li><b>Sistem sahəsi</b> — ulduz (*) məcburi sahəni göstərir</li>
+  <li><b>Excel sütunu</b> — fayldakı sütun başlığı</li>
+  <li>Sistem başlığı tanımayıbsa, siyahıdan düzgün sütunu seçin; “— idxal edilmir —” sahəni kənarda saxlayır</li>
+</ol>
+<p>Sistem sütunları başlıqlarına görə <b>avtomatik</b> tanıyır — həm Azərbaycan, həm ingilis dilində (məs. “Vəzifə adı” → Vəzifənin adı, “Struktur” və ya “Departament” → Struktur 1 — ad, “İşçi sayı” → İşçi sayı). Təsdiqlənmiş idxaldan sonra uyğunluq yadda saxlanılır və həmin növün növbəti faylında eyni başlıqlar özü tanınır.</p>
+<figure class="shot"><img loading="lazy" src="{{shots}}/54-import-mapping-options.png" alt="Uyğunlaşdırma seçimləri"><figcaption>Uyğunlaşdırma kartının aşağı hissəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Faylın istifadə olunmayan sütunları</b> — heç bir sahəyə uyğunlaşdırılmayan sütunlar (idxal edilmir)</li>
+  <li><b>Artıq mövcud olan qeydlər</b> — rejimi burada da dəyişə bilərsiniz</li>
+  <li><b>Ballanan sahələrin dəyişdirilməsinə icazə</b> — aşağıdakı izaha baxın</li>
+  <li><b>Uyğunlaşdırmanı tətbiq et</b> — dəyişiklikdən sonra yoxlama və ön baxış yenilənir</li>
+</ol>
+<div class="note warn"><b>Qiymətləndirməsi olan qeydlər qorunur</b>Struktur növü, vəzifə kateqoriyası və iş ailəsi balda iştirak edir. Fayl qiymətləndirməsi olan vəzifənin bu sahələrindən birini dəyişərdisə, sətir <b>ötürülür</b> və heç nə dəyişmir. Dəyişikliyi həqiqətən istəyirsinizsə, “Qiymətləndirməsi olan qeydlərin ballanan sahələrinin dəyişdirilməsinə icazə ver” qutusunu işarələyib uyğunlaşdırmanı yenidən tətbiq edin — onda vəzifə yenilənir və sistem balı yenidən hesablayır.</div>
+
+<h3>Addım 5–6. Yoxlama nəticələri və xətaların düzəldilməsi</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/55-import-validation.png" alt="Yoxlama"><figcaption>Yoxlama: xətalar və xəbərdarlıqlar</figcaption></figure>
+<ol class="legend">
+  <li><b>Yoxlama</b> — xəta və xəbərdarlıqların sayı</li>
+  <li>Hər sətirdə: Excel sətrinin nömrəsi, sahə, fayldakı dəyər, səviyyə və səbəb</li>
+  <li><b>Xəta hesabatını endir</b> — eyni siyahı Excel faylı kimi</li>
+</ol>
+<div class="tw"><table>
+<tr><th>Səviyyə</th><th>Mənası</th><th>Nümunələr</th></tr>
+<tr><td><b class="n">Xəta</b></td><td>Sətir idxal edilmir</td><td>Məcburi sahə boşdur · tam ədəd olmalıdır · faylda təkrarlanan qeyd · vəzifə tapılmadı · yuxarı vahid tapılmadı · göstəricinin variantlarından biri deyil</td></tr>
+<tr><td><b class="p">Xəbərdarlıq</b></td><td>Sətir ötürülür və ya idxal edilir, lakin diqqət tələb edir</td><td>Artıq mövcuddur — ötürüldü · qiymətləndirməsi var və ballanan sahə dəyişərdi — ötürüldü · kateqoriya aktiv modelin siyahısında yoxdur (bu göstərici 0 bal alacaq)</td></tr>
+</table></div>
+<p>Xəta hesabatında hər xəta ayrıca sətirdədir, məsələn: <code>5 | Vəzifənin adı | boş | Xəta | Məcburi sahə</code>.</p>
+<ol class="steps">
+  <li><b>Xətalara baxın</b>Sətir nömrəsi Excel-dəki sətir nömrəsidir (başlıq 1-ci sətirdir).</li>
+  <li><b>Faylda düzəldin</b>Xətalı sətirləri Excel-də düzəldin. Sistemdə xanaları redaktə etmək olmur.</li>
+  <li><b>İki yoldan birini seçin</b>Düzgün sətirləri indi idxal edib xətalıları sonra ayrıca faylla yükləyin, və ya <b>İdxalı ləğv et</b> basıb düzəldilmiş faylı tam yenidən yükləyin.</li>
+</ol>
+
+<h3>Addım 7–8. Ön baxışı yoxlayın və təsdiqləyin</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/56-import-confirm-bar.png" alt="Təsdiq düymələri"><figcaption>Səhifənin sonu: təsdiq və ləğv</figcaption></figure>
+<ol class="legend">
+  <li><b>İdxalı təsdiqlə</b> — düzgün sətirləri saxlayır</li>
+  <li><b>İdxalı ləğv et</b> — heç nə saxlamadan çıxır; yüklənmiş məlumat silinir</li>
+</ol>
+<div class="note check"><b>Təsdiqləməzdən əvvəl yoxlayın</b>Düzgün idxal növü seçilibmi · “Yaradılacaq” və “Yenilənəcək” sayları gözlədiyiniz kimidirmi · ön baxışdakı sütunlar düzgün sahələrə düşübmü · xətalı sətirlərin idxal edilməyəcəyini nəzərə aldınızmı · “mövcudları yenilə” rejimi həqiqətən lazımdırmı.</div>
+<figure class="shot mid"><img loading="lazy" src="{{shots}}/57-import-confirm-dialog.png" alt="Təsdiq pəncərəsi"><figcaption>Təsdiq pəncərəsi neçə sətrin yaradılacağını, yenilənəcəyini, ötürüləcəyini və xətalı olduğunu bir daha göstərir</figcaption></figure>
+<ol class="legend">
+  <li><b>İdxalı təsdiqlə</b> — yalnız bundan sonra məlumat saxlanılır</li>
+  <li><b>Ləğv et</b> — pəncərəni bağlayır, heç nə dəyişmir</li>
+</ol>
+<p>Təsdiq anında sistem faylı <b>bir daha</b> yoxlayır (o vaxta qədər məlumat dəyişə bilər), düzgün sətirləri bir əməliyyatda saxlayır və aktiv modeli yenidən hesablayır. Əməliyyat ortada kəsilərsə, heç nə saxlanılmır.</p>
+
+<h3>Addım 9. İdxalın nəticəsi</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/58-import-summary.png" alt="İdxalın nəticəsi"><figcaption>İdxalın yekunu</figcaption></figure>
+<ol class="legend">
+  <li>Yekun: oxunan sətirlər, yaradılıb, yenilənib, ötürülüb, xətalı</li>
+  <li><b>Yoxlama hesabatı</b> — idxal edilməyən və ya ötürülən sətirlərin səbəbləri</li>
+  <li><b>Xəta hesabatını endir</b></li>
+</ol>
+<p>Nümunədə: 6 sətir oxunub, 3 yaradılıb, 1 ötürülüb (artıq mövcud idi), 2 xətalı (idxal edilməyib).</p>
+
+<h3>Addım 10. İdxal tarixçəsi</h3>
+<figure class="shot"><img loading="lazy" src="{{shots}}/59-import-history.png" alt="İdxal tarixçəsi"><figcaption>İdxal tarixçəsi</figcaption></figure>
+<ol class="legend">
+  <li><b>Status</b> — Tamamlanıb / Təsdiq gözləyir / Ləğv edilib</li>
+  <li><b>Oxunan sətirlər</b>, yanında yaradılıb, yenilənib, ötürülüb</li>
+  <li><b>Xətalı</b> — idxal edilməyən sətirlərin sayı</li>
+  <li><b>Aç</b> — idxalın yekun səhifəsi</li>
+  <li><b>Xəta hesabatı</b> — həmin idxalın hesabatını endirir</li>
+</ol>
+<p>HR istifadəçisi öz idxallarını, Administrator isə hamının idxallarını görür. Hər təsdiqlənmiş idxal <b>Audit jurnalına</b> da yazılır: istifadəçi, tarix, fayl adı, idxal növü və sayğaclar (oxunan, yaradılan, yenilənən, ötürülən, xətalı). Faylın məzmunu jurnala yazılmır.</p>
+
+<h3>Kim idxal edə bilər</h3>
+<div class="tw"><table>
+<tr><th>Rol</th><th>Standart vəziyyət</th></tr>
+<tr><td><span class="role a">Şirkət administratoru</span></td><td>Bütün idxal növləri</td></tr>
+<tr><td><span class="role h">HR istifadəçisi</span></td><td>Bütün idxal növləri: baxış, yeni qeyd yaratmaq, mövcudu yeniləmək</td></tr>
+<tr><td><span class="role v">Viewer</span> · <span class="role s">Struktur rəhbəri</span></td><td>İdxal yoxdur: menyu bəndi görünmür, səhifənin ünvanı, şablonlar və formalar serverdə rədd edilir</td></tr>
+</table></div>
+<p>Administrator “Girişin idarə edilməsi” ekranında idxalı rol və ya istifadəçi üzrə daralda bilər: bütün modul üçün və ya hər idxal növü üçün ayrıca — <b>Bax</b> (növdən istifadə), <b>Yarat</b> (yeni qeydlər), <b>Redaktə et</b> (mövcud qeydlərin yenilənməsi). İdxal vəzifə və strukturları dəyişdiyi üçün yalnız Administrator və HR icazə səviyyəli rollara verilə bilər.</p>
+<div class="note bad"><b>Tez-tez edilən səhvlər</b>Birinci sətirdə başlıq olmadan fayl yükləmək · .xls və ya .csv faylı (yalnız .xlsx dəstəklənir) · cavabı variantın mətni ilə deyil, öz sözləri ilə yazmaq · “mövcudları yenilə” rejimini lazım olmadan seçmək · xətalı sətirlərin də idxal edildiyini düşünmək.</div>
+</section>
